@@ -803,14 +803,14 @@ function formatWon(n) {
             gloves: 5000,
             lift: {
             weekday: {
-                "3": { adult: 44000, child: 35000 },
-                "4": { adult: 51000, child: 41000 },
-                "6": { adult: 58000, child: 47000 },
+                "3": { adult: 46000, child: 37000 },
+                "4": { adult: 53000, child: 42000 },
+                "6": { adult: 61000, child: 48000 },
             },
             weekend: {
-                "3": { adult: 54000, child: 43000 },
-                "4": { adult: 61000, child: 49000 },
-                "6": { adult: 69000, child: 55000 },
+                "3": { adult: 56000, child: 45000 },
+                "4": { adult: 64000, child: 50000 },
+                "6": { adult: 71000, child: 56000 },
             }
             }
         },
@@ -1497,10 +1497,7 @@ if (showQuoteHeader) {
     : `총 견적 금액: ${t.total.toLocaleString()}원`);
 }
 
-// 리프트권 정상가 발표 전 안내 (초이스) - 발표 후 이 블록을 지우세요
-if (shop === "choice" && t.items.some(it => String(it.label).startsWith("리프트권"))) {
-  lines.push("※ 리프트권은 이번 시즌 정상가 발표 전이라 지난 시즌 기준이며, 발표 후 변동됩니다.");
-}
+
 
 // 강습&SB아카데미 안내 (선택항목 없어도 체크면 출력)
 if (isChecked("opt_showLessonInfo")) {
@@ -1617,14 +1614,14 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       priceRef.push(`헬멧or고글 10,000 / 헬멧+고글 15,000`);
       priceRef.push("");
       priceRef.push(`<주중>`);
-      priceRef.push(`[3시간권] 대인 44,000 / 소인 35,000`);
-      priceRef.push(`[4시간권] 대인 51,000 / 소인 41,000`);
-      priceRef.push(`[6시간권] 대인 58,000 / 소인 47,000`);
+      priceRef.push(`[3시간권] 대인 46,000 / 소인 37,000`);
+      priceRef.push(`[4시간권] 대인 53,000 / 소인 42,000`);
+      priceRef.push(`[6시간권] 대인 61,000 / 소인 48,000`);
       priceRef.push("");
       priceRef.push(`<주말>`);
-      priceRef.push(`[3시간권] 대인 54,000 / 소인 43,000`);
-      priceRef.push(`[4시간권] 대인 61,000 / 소인 49,000`);
-      priceRef.push(`[6시간권] 대인 69,000 / 소인 55,000`);
+      priceRef.push(`[3시간권] 대인 56,000 / 소인 45,000`);
+      priceRef.push(`[4시간권] 대인 64,000 / 소인 50,000`);
+      priceRef.push(`[6시간권] 대인 71,000 / 소인 56,000`);
 
       $("q_priceRef").textContent = priceRef.join("\n");
     }
