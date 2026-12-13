@@ -2015,12 +2015,16 @@ updateReserveOutput();
       }
       // 강습 팀별 인원: 오전스키:2,오후보드:1
       if (teams.length) p.set("lessons", teams.map((t) => t.label + ":" + t.cnt).join(","));
-      const rooms = [["silver", "실버"], ["gold", "골드"], ["royal", "로얄"]]
-        .map(([rk, rn]) => [rn, readCount("r_room_" + rk)]).filter(([, n]) => n > 0).map(([rn, n]) => rn + " " + n + "실");
-      const memo = [
-        ($("r_memo").value || "").trim(),
-        rooms.length ? "리조트 객실: " + rooms.join(" · ") : ""
-      ].filter(Boolean).join("\n");
+      // 리조트 객실: rooms=silver:1,gold:2 & room_date=숙박 시작일 & nights=박수
+      const rooms = ["silver", "gold", "royal"]
+        .map((rk) => [rk, readCount("r_room_" + rk)]).filter(([, n]) => n > 0).map(([rk, n]) => rk + ":" + n);
+      if (rooms.length) {
+        p.set("rooms", rooms.join(","));
+        const roomDate = $("q_room_date").value || $("r_date").value;
+        if (roomDate) p.set("room_date", roomDate);
+        if (Number($("q_room_nights").value) >= 1) p.set("nights", $("q_room_nights").value);
+      }
+      const memo = ($("r_memo").value || "").trim();
       if (memo) p.set("memo", memo);
       p.set("src", "quote");
       window.open("https://akico99.github.io/muju-reservation/#new?" + p.toString(), "_blank", "noopener");
