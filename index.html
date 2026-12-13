@@ -549,6 +549,17 @@
       <div class="card">
         <h2>1) 예약정보 입력</h2>
 
+        <div class="field">
+          <label>매장 (예약사이트로 보낼 매장)</label>
+          <div class="seg" id="r_shopSeg">
+            <label><input type="radio" name="r_shop" value="choice" checked> 초이스</label>
+            <label><input type="radio" name="r_shop" value="sky"> 스카이</label>
+            <label><input type="radio" name="r_shop" value="national"> 국대</label>
+            <label><input type="radio" name="r_shop" value="nolleowa"> 놀러와</label>
+          </div>
+        </div>
+        <div style="height:10px"></div>
+
         <div class="row">
           <div class="field">
             <label>성함</label>
@@ -1981,7 +1992,7 @@ updateReserveOutput();
     // 예약은 예약사이트에서 직원이 확인하고 저장할 때만 들어간다.
     $("btnSendReserve").addEventListener("click", () => {
       const p = new URLSearchParams();
-      p.set("store", document.querySelector('input[name="shop"]:checked')?.value || "choice");
+      p.set("store", document.querySelector('input[name="r_shop"]:checked')?.value || "choice");
       const name = ($("r_name").value || "").trim();
       const phone = ($("r_phone").value || "").trim();
       if (name) p.set("name", name);
@@ -2014,6 +2025,16 @@ updateReserveOutput();
       p.set("src", "quote");
       window.open("https://akico99.github.io/muju-reservation/#new?" + p.toString(), "_blank", "noopener");
     });
+
+    // 예약정보 탭의 매장 선택은 견적 탭 매장 선택과 같은 값을 쓴다 (놀러와는 예약정보 탭에만 있음)
+    document.querySelectorAll('input[name="shop"]').forEach((el) => el.addEventListener("change", () => {
+      const r = document.querySelector('input[name="r_shop"][value="' + el.value + '"]');
+      if (el.checked && r) r.checked = true;
+    }));
+    document.querySelectorAll('input[name="r_shop"]').forEach((el) => el.addEventListener("change", () => {
+      const qs = document.querySelector('input[name="shop"][value="' + el.value + '"]');
+      if (el.checked && qs && !qs.checked) { qs.checked = true; qs.dispatchEvent(new Event("change", { bubbles: true })); }
+    }));
 
     $("btnCopyReserveWithQuote").addEventListener("click", async () => {
       updateReserveOutput();
@@ -2158,6 +2179,8 @@ updateReserveOutput();
       if (shop) {
         const r = document.querySelector('input[name="shop"][value="' + shop + '"]');
         if (r) { r.checked = true; syncClothLabel(); syncGlovesUI(); }
+        const rr = document.querySelector('input[name="r_shop"][value="' + shop + '"]');
+        if (rr) rr.checked = true;
       }
       const map = {
         l3a: "q_lift3_adult", l3c: "q_lift3_child",
