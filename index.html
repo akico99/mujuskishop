@@ -760,6 +760,7 @@
         <div class="row">
           <button class="btn primary" id="btnCopyReserve">정리본 복사</button>
           <button class="btn" id="btnCopyReserveWithQuote">정리본+견적 같이 복사</button>
+          <button class="btn" id="btnSendReserve">예약사이트로 보내기</button>
           <button class="btn danger" id="btnResetReserve">초기화</button>
         </div>
       </div>
@@ -1974,6 +1975,44 @@ updateReserveOutput();
       updateReserveOutput();
       await navigator.clipboard.writeText($("r_output").value);
       toast("정리본 복사 완료");
+    });
+
+    // 예약사이트(직원 전용)로 보내기: 입력한 내용이 채워진 새 예약 화면을 새 탭으로 연다.
+    // 예약은 예약사이트에서 직원이 확인하고 저장할 때만 들어간다.
+    $("btnSendReserve").addEventListener("click", () => {
+      const p = new URLSearchParams();
+      p.set("store", document.querySelector('input[name="shop"]:checked')?.value || "choice");
+      const name = ($("r_name").value || "").trim();
+      const phone = ($("r_phone").value || "").trim();
+      if (name) p.set("name", name);
+      if (phone) p.set("phone", phone);
+      if ($("r_date").value) p.set("date", $("r_date").value);
+      if (!$("r_timeUnknown").checked && $("r_time").value) p.set("time", $("r_time").value);
+      for (const h of ["3", "4", "6"]) {
+        const a = readCount("r_lift" + h + "_adult");
+        const c = readCount("r_lift" + h + "_child");
+        if (a) p.set("l" + h + "a", a);
+        if (c) p.set("l" + h + "c", c);
+      }
+      if (readCount("r_equipment")) p.set("eq", readCount("r_equipment"));
+      if (readCount("r_cloth")) p.set("cl", readCount("r_cloth"));
+      const teams = [];
+      for (let i = 1; i <= readCount("r_lessonTeam"); i++) {
+        const time = document.getElementById("r_lesson_" + i + "_time")?.value || "";
+        const type = document.querySelector('input[name="r_lesson_' + i + '_type"]:checked')?.value === "board" ? "보드" : "스키";
+        teams.push({ label: time + type, cnt: readCount("r_lesson_" + i + "_cnt") });
+      }
+      if (teams.length) p.set("lesson", teams[0].label);
+      const rooms = [["silver", "실버"], ["gold", "골드"], ["royal", "로얄"]]
+        .map(([rk, rn]) => [rn, readCount("r_room_" + rk)]).filter(([, n]) => n > 0).map(([rn, n]) => rn + " " + n + "실");
+      const memo = [
+        ($("r_memo").value || "").trim(),
+        teams.length ? "강습: " + teams.map((t, i) => (i + 1) + "팀 1:" + t.cnt + " " + t.label).join(", ") : "",
+        rooms.length ? "리조트 객실: " + rooms.join(" · ") : ""
+      ].filter(Boolean).join("\n");
+      if (memo) p.set("memo", memo);
+      p.set("src", "quote");
+      window.open("https://akico99.github.io/muju-reservation/#new?" + p.toString(), "_blank", "noopener");
     });
 
     $("btnCopyReserveWithQuote").addEventListener("click", async () => {
