@@ -2002,12 +2002,12 @@ updateReserveOutput();
         const type = document.querySelector('input[name="r_lesson_' + i + '_type"]:checked')?.value === "board" ? "보드" : "스키";
         teams.push({ label: time + type, cnt: readCount("r_lesson_" + i + "_cnt") });
       }
-      if (teams.length) p.set("lesson", teams[0].label);
+      // 강습 팀별 인원: 오전스키:2,오후보드:1
+      if (teams.length) p.set("lessons", teams.map((t) => t.label + ":" + t.cnt).join(","));
       const rooms = [["silver", "실버"], ["gold", "골드"], ["royal", "로얄"]]
         .map(([rk, rn]) => [rn, readCount("r_room_" + rk)]).filter(([, n]) => n > 0).map(([rn, n]) => rn + " " + n + "실");
       const memo = [
         ($("r_memo").value || "").trim(),
-        teams.length ? "강습: " + teams.map((t, i) => (i + 1) + "팀 1:" + t.cnt + " " + t.label).join(", ") : "",
         rooms.length ? "리조트 객실: " + rooms.join(" · ") : ""
       ].filter(Boolean).join("\n");
       if (memo) p.set("memo", memo);
