@@ -116,10 +116,13 @@
     .sendBig { width: 100%; padding: 18px 12px; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; color: #06231d;
       background: linear-gradient(135deg, #5eead4, #34d399); box-shadow: 0 8px 24px rgba(94,234,212,0.25); }
     /* 예약하기 탭은 배경을 초록빛으로 바꿔 견적내기 탭과 구분 */
-    body { transition: background 0.2s; }
-    body.mode-reserve { background: linear-gradient(180deg, #08140f, #08140f 40%, #0b2419); }
-    body.mode-reserve .card { background: rgba(14, 32, 25, 0.92); border-color: #24443a; }
-    body.mode-reserve .tabbtn.active { border-color: rgba(52,211,153,0.7); box-shadow: 0 0 0 3px rgba(52,211,153,0.18) inset; }
+    /* 탭별 배경: 견적내기는 남색, 예약하기는 초록 (한눈에 구분되도록 밝게) */
+    body { background: #1b2c50; transition: background 0.2s; }
+    .card { background: #24375f; border-color: #36507f; }
+    .tabbtn.active { background: #2c4475; border-color: #6ea8ff; box-shadow: 0 0 0 3px rgba(110,168,255,0.22) inset; }
+    body.mode-reserve { background: #15402f; }
+    body.mode-reserve .card { background: #1c5240; border-color: #2f6e56; }
+    body.mode-reserve .tabbtn.active { background: #1f5a45; border-color: rgba(52,211,153,0.8); box-shadow: 0 0 0 3px rgba(52,211,153,0.22) inset; }
     .combChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #c4b5fd; white-space: nowrap; }
     .peopleRow.is-none .combChk { display: none; }
     .confirmDlg { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); padding: 18px; min-width: 260px; }
@@ -420,6 +423,7 @@
 
 <div id="lessonTeamsWrap" style="margin-top:10px;"></div>
 
+        <!-- [객실 기능 보관] 리조트 객실 견적. 다시 쓸 때 이 주석을 푼다
         <div style="height:16px"></div>
         <h2>5) 리조트 객실</h2>
         <div class="row">
@@ -467,8 +471,9 @@
           </div>
         </div>
 
+        -->
         <div style="height:16px"></div>
-        <h2>6) 메모</h2>
+        <h2>5) 메모</h2>
         <div class="field">
         <textarea id="q_memo" placeholder="예: 픽업 문의 / 사이즈 / 결제 방식 / 요청사항"></textarea>
         </div>
@@ -692,7 +697,8 @@
     </div>
   </dialog>
 
-  <script src="room-prices.js"></script>
+  <!-- [객실 기능 보관] 리조트 객실 요금표. 객실 견적을 다시 쓸 때 살린다 -->
+  <!-- <script src="room-prices.js"></script> -->
   <script>
 
 // 금액 포맷 (원)
@@ -1026,7 +1032,7 @@ if (isQuote) {
     // 견적 화면 로직
     // -------------------------
     $("q_date").addEventListener("change", () => {
-      $("q_room_date").value = $("q_date").value;
+      // $("q_room_date").value = $("q_date").value;   // [객실 기능 보관]
       const info = getDayTypeFromDate($("q_date").value);
       $("q_dateLabel").value = info ? `${info.iso} (${info.dow} · ${info.label})` : "";
       syncDayTypePill();
@@ -1038,6 +1044,7 @@ if (isQuote) {
       r.addEventListener("change", updateQuote);
     });
 
+    /* [객실 기능 보관] 리조트 객실 견적. 다시 쓸 때 이 주석을 푼다
     const ROOM_TYPES = [["silver", "실버"], ["gold", "골드"], ["royal", "로얄"]];
     function getRoomStay() {
       return {
@@ -1055,6 +1062,7 @@ if (isQuote) {
           : `1실 ${stay.nights}박 합계 ${formatWon(preview.nights.reduce((sum, n) => sum + n.rates[key], 0))}`;
       }
     }
+    */
     function quoteTotals() {
       const lift3Adult = readCount("q_lift3_adult");
       const lift3Child = readCount("q_lift3_child");
@@ -1202,6 +1210,7 @@ if (isQuote) {
         });
     }
 
+    /* [객실 기능 보관] 리조트 객실 견적. 다시 쓸 때 이 주석을 푼다
     // 객실은 숙박일마다 저장된 1실·1박 요금 적용 (렌탈 쿠폰 제외)
     const roomStay = getRoomStay();
     const roomQuote = ResortRooms.quote(roomStay.date, roomStay.nights, roomStay.counts);
@@ -1219,6 +1228,7 @@ if (isQuote) {
         amount, original: amount, pending, detail });
     }
 
+    */
     // ✅ total은 items 다 넣고 난 뒤에 계산해야 함
     const total = items.reduce((s, x) => s + x.amount, 0);
 
@@ -1227,7 +1237,7 @@ if (isQuote) {
         dayType, dateInfo,
         lift3Adult, lift3Child, lift4Adult, lift4Child, lift6Adult, lift6Child,
         equipment, skiate, clothHigh, clothPremium, pad, helmet, helmetSet,
-        items, total, roomPending: roomQuote.total === null
+        items, total, roomPending: false   // [객실 기능 보관] 객실을 다시 쓸 때: roomQuote.total === null
       };
     }
 
@@ -1283,7 +1293,7 @@ if (isQuote) {
 
     function updateQuote() {
       enforceQuoteRules();
-      syncRoomRates();
+      // syncRoomRates();   // [객실 기능 보관]
       const t = quoteTotals();
       const shop = document.querySelector('input[name="shop"]:checked')?.value || "choice";
 
@@ -1528,10 +1538,11 @@ $("q_breakdown").textContent = lines.join("\n").trim();
         [
             "q_equipment","q_skiate",
             "q_clothHigh","q_clothPremium",
-            "q_pad","q_helmet","q_helmetSet", "q_gloves", "q_room_silver","q_room_gold","q_room_royal"
+            "q_pad","q_helmet","q_helmetSet", "q_gloves"   // [객실 기능 보관] , "q_room_silver","q_room_gold","q_room_royal"
         ].forEach(id => setCount(id, 0));
-        $("q_room_date").value = "";
-        $("q_room_nights").value = "1";
+        // [객실 기능 보관]
+        // $("q_room_date").value = "";
+        // $("q_room_nights").value = "1";
 
         setCount("q_lessonTeam", 0);
 
@@ -1686,8 +1697,9 @@ $("r_date").addEventListener("change", () => {
   document.getElementById(id)?.addEventListener("change", updateQuote);
 });
 $("r_liftUnknown").addEventListener("change", updateReserveOutput);
-    $("q_room_date").addEventListener("change", updateQuote);
-    $("q_room_nights").addEventListener("input", updateQuote);
+    // [객실 기능 보관]
+    // $("q_room_date").addEventListener("change", updateQuote);
+    // $("q_room_nights").addEventListener("input", updateQuote);
 
     ["r_name","r_phone","r_memo"].forEach(id => {
       $(id).addEventListener("input", updateReserveOutput);
