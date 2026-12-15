@@ -1978,7 +1978,22 @@ updateReserveOutput();
         setCount("r_p" + n + "_adult", a);
         setCount("r_p" + n + "_child", c);
       }
-      if (!$("r_peopleRows").children.length) addReservePeopleRow("3", false);
+      // 리프트권 없이 렌탈·옵션만 고른 경우: 그 인원을 "리프트권 미필요" 대인으로 넘긴다.
+      // 인원은 장비(+스키에이트), 의류(고급+프리미엄), 보호대, 헬멧(+세트), 장갑 중 가장 많은 쪽
+      if (!$("r_peopleRows").children.length) {
+        const rentalPeople = Math.max(
+          readCount("q_equipment") + readCount("q_skiate"),
+          readCount("q_clothHigh") + readCount("q_clothPremium"),
+          readCount("q_pad"),
+          readCount("q_helmet") + readCount("q_helmetSet"),
+          readCount("q_gloves"));
+        if (rentalPeople > 0) {
+          const n = addReservePeopleRow("none", false);
+          setCount("r_p" + n + "_adult", rentalPeople);
+        } else {
+          addReservePeopleRow("3", false);
+        }
+      }
 
       // 강습 팀: 견적 탭의 팀별 인원·시간·종목을 그대로
       const teams = readCount("q_lessonTeam");
