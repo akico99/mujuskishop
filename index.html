@@ -115,18 +115,38 @@
     /* 예약사이트 이동 및 문자 발송: 예약 안내 정리본 아래 큰 버튼 */
     .sendBig { width: 100%; padding: 18px 12px; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; color: #06231d;
       background: linear-gradient(135deg, #5eead4, #34d399); box-shadow: 0 8px 24px rgba(94,234,212,0.25); }
-    /* 예약하기 탭은 배경을 초록빛으로 바꿔 견적내기 탭과 구분 */
-    /* 탭별 배경: 견적내기는 남색, 예약하기는 초록 (한눈에 구분되도록 밝게) */
-    body { background: #1b2c50; transition: background 0.2s; }
-    .card { background: #24375f; border-color: #36507f; }
-    .tabbtn.active { background: #2c4475; border-color: #6ea8ff; box-shadow: 0 0 0 3px rgba(110,168,255,0.22) inset; }
-    body.mode-reserve { background: #15402f; }
-    body.mode-reserve .card { background: #1c5240; border-color: #2f6e56; }
-    body.mode-reserve .tabbtn.active { background: #1f5a45; border-color: rgba(52,211,153,0.8); box-shadow: 0 0 0 3px rgba(52,211,153,0.22) inset; }
-    .combChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #c4b5fd; white-space: nowrap; }
+    /* ===== 밝은 화면: 견적내기는 하늘색, 예약하기는 연한 초록 (탭마다 강조색만 바뀐다) ===== */
+    :root { --bg:#eef4fb; --card:#ffffff; --muted:#5b6678; --text:#1b2433; --line:#d5deea; --accent:#2563eb; --accent-strong:#1d4ed8; --tint:#e8f0fe; --tint-line:#bcd0f5; --warn:#b45309; }
+    body.mode-reserve { --bg:#ecf7f0; --line:#cfe3d7; --accent:#059669; --accent-strong:#047857; --tint:#e1f3e8; --tint-line:#a7d8bb; }
+    body { background: var(--bg); color: var(--text); transition: background 0.2s; }
+    .tabbtn { background: #fff; color: var(--muted); border-color: var(--line); }
+    .tabbtn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 12px rgba(20, 40, 80, 0.12); }
+    .card { background: var(--card); border-color: var(--line); box-shadow: 0 2px 10px rgba(20, 40, 80, 0.06); }
+    .card h2 { color: var(--accent-strong); }
+    input[type="text"], input[type="tel"], input[type="time"], input[type="date"], input[type="number"], textarea, select { background: #fff; border-color: var(--line); color: var(--text); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+    .seg label { background: #fff; color: var(--text); }
+    .seg label:has(input:checked) { background: var(--tint); border-color: var(--accent); color: var(--accent-strong); font-weight: 700; }
+    .step { background: #f7f9fc; border-color: var(--line); }
+    .btn { background: #fff; color: var(--text); border-color: var(--line); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: none; }
+    .btn.danger { color: #c62828; border-color: #f1b5b5; }
+    .mini { background: var(--tint); border-color: var(--tint-line); color: var(--accent-strong); }
+    .pill { background: #fff; color: var(--text); }
+    .totalBox { background: linear-gradient(135deg, var(--tint), #fff); border-color: var(--tint-line); }
+    .totalValue { color: var(--accent-strong); }
+    details { background: #fff; }
+    .breakdown { color: var(--text); }
+    .toast { background: #1b2433; color: #fff; border-color: #1b2433; }
+    .dateBtn { background: var(--tint); border-color: var(--tint-line); }
+    .sendBig { color: #fff; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25); }
+    .sbBtn { background: #1d6fb8; color: #fff; border-color: #1d6fb8; padding: 8px 12px; }
+    .combChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #6d28d9; white-space: nowrap; }
     .peopleRow.is-none .combChk { display: none; }
     .confirmDlg { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); padding: 18px; min-width: 260px; }
-    .confirmDlg::backdrop { background: rgba(0,0,0,0.55); }
+    .confirmDlg::backdrop { background: rgba(15, 23, 42, 0.35); }
+    .confirmDlg { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2); }
     .confirmDlg p { margin: 0 0 16px; font-size: 15px; font-weight: 800; }
     .confirmDlg .btn { min-width: 76px; }
   </style>
@@ -1662,6 +1682,7 @@ $("q_breakdown").textContent = lines.join("\n").trim();
             <label style="display:flex; align-items:center; gap:6px;">
               <input type="radio" name="r_lesson_${i}_type" value="board" ${saved.type==="board"?"checked":""}> 보드
             </label>
+            <button class="btn sbBtn" type="button" data-sb-team="${i}">SB아카데미 신청</button>
           </div>
         `;
         wrap.appendChild(row);
@@ -1904,6 +1925,42 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
 updateReserveOutput();
       syncDayTypePill();
       toast("초기화 완료");
+    });
+
+    // -------------------------
+    // SB아카데미 강습 신청: 팀마다 SB아카데미 신청 화면을 연다.
+    // 입력값은 주소(#sbprefill=…)에 담고, SB아카데미 쪽 자동 채우기 스크립트(sb-prefill.user.js)가 읽어서 검색·신청서를 채운다.
+    // 강사 선택·개인정보 동의·신청하기는 직원이 직접 한다.
+    // -------------------------
+    const SB_SHOP = { national: "1", choice: "2", sky: "3", nolleowa: "4" };
+    $("r_lessonTeamsWrap").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sb-team]");
+      if (!btn) return;
+      const i = btn.dataset.sbTeam;
+      const people = readReservePeople();
+      // SB 신청서는 리프트권을 한 종류만 받는다. 한 종류일 때만 칸에 넣고, 나머지는 내용 칸의 인원 줄로 전달
+      const liftTypes = ["3", "4", "6"].filter((h) => people[h].a + people[h].c > 0);
+      const oneLift = liftTypes.length === 1 ? people[liftTypes[0]] : null;
+      updateReserveOutput();
+      const peopleLine = $("r_output").value.split("\n").find((l) => l.startsWith("인원:")) || "";
+      const request = ($("r_memo").value || "").trim();
+      const data = {
+        subject: document.querySelector(`input[name="r_lesson_${i}_type"]:checked`)?.value === "board" ? "스노우보드" : "스키",
+        date: $("r_date").value,
+        time: $(`r_lesson_${i}_time`).value,
+        name: ($("r_name").value || "").trim(),
+        tel: ($("r_phone").value || "").trim(),
+        shop: SB_SHOP[document.querySelector('input[name="r_shop"]:checked')?.value] || "",
+        person: "1:" + clamp(readCount(`r_lesson_${i}_cnt`), 1, 5),
+        liftHours: oneLift ? liftTypes[0] + "시간" : "",
+        liftAdult: oneLift ? Math.min(10, oneLift.a) : 0,
+        liftChild: oneLift ? Math.min(10, oneLift.c) : 0,
+        // 렌탈 인원은 견적내기 탭에 입력한 값 (예약하기 탭에는 렌탈 칸이 없다)
+        wear: Math.min(10, readCount("q_clothHigh") + readCount("q_clothPremium")),
+        gear: Math.min(10, readCount("q_equipment") + readCount("q_skiate")),
+        memo: [peopleLine, request ? "요청: " + request : ""].filter(Boolean).join("\n"),
+      };
+      window.open("https://sbski.co.kr/#sbprefill=" + encodeURIComponent(JSON.stringify(data)), "_blank", "noopener");
     });
 
     // 예약 안내 정리본은 "예약 안내 보기"를 체크했을 때만 보인다
