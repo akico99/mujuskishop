@@ -106,10 +106,22 @@
     .peopleRow .ctrl { flex: 1 1 100%; flex-wrap: wrap; gap: 8px 16px; }
     .pgrp { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     /* 예약 탭 강습 팀 줄: 좁은 화면에서 스키·보드 선택이 화면 밖으로 나가지 않게 줄바꿈 */
-    #r_lessonTeamsWrap .ctrl { flex-shrink: 1; min-width: 0; }
+    #r_lessonTeamsWrap .ctrl, #lessonTeamsWrap .ctrl { flex-shrink: 1; min-width: 0; }
+    /* 좁은 휴대폰: − + 버튼을 조금 줄여 대인·소인이 한 줄에 들어가게 */
+    @media (max-width: 420px) {
+      .step .ctrl { gap: 6px; }
+      .mini { width: 32px; }
+    }
     /* 예약사이트로 보내기: 예약 안내 정리본 아래 큰 버튼 */
     .sendBig { width: 100%; padding: 18px 12px; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; color: #06231d;
       background: linear-gradient(135deg, #5eead4, #34d399); box-shadow: 0 8px 24px rgba(94,234,212,0.25); }
+    /* 예약정보 입력 탭은 배경을 초록빛으로 바꿔 견적내기 탭과 구분 */
+    body { transition: background 0.2s; }
+    body.mode-reserve { background: linear-gradient(180deg, #08140f, #08140f 40%, #0b2419); }
+    body.mode-reserve .card { background: rgba(14, 32, 25, 0.92); border-color: #24443a; }
+    body.mode-reserve .tabbtn.active { border-color: rgba(52,211,153,0.7); box-shadow: 0 0 0 3px rgba(52,211,153,0.18) inset; }
+    .combChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #c4b5fd; white-space: nowrap; }
+    .peopleRow.is-none .combChk { display: none; }
   </style>
 </head>
 
@@ -136,31 +148,9 @@
         <label><input type="radio" name="shop" value="choice" checked> 초이스</label>
         <label><input type="radio" name="shop" value="sky"> 스카이</label>
         <label><input type="radio" name="shop" value="national"> 국대</label>
+        <label><input type="radio" name="shop" value="nolleowa"> 놀러와</label>
         </div>
 
-        <div style="height:14px"></div>
-        <h2>0) 기타사항 (질문/답변)</h2>
-
-        <div class="row">
-          <div class="field" style="max-width:220px;">
-            <label>질문 개수</label>
-            <select id="q_faqCount">
-              <option value="0" selected>0개</option>
-              <option value="1">1개</option>
-              <option value="2">2개</option>
-              <option value="3">3개</option>
-              <option value="4">4개</option>
-              <option value="5">5개</option>
-            </select>
-          </div>
-
-          <div class="field" style="min-width:240px;">
-            <label>안내</label>
-            <input type="text" value="선택한 개수만큼 질문/답변 입력란이 생성됩니다." readonly />
-          </div>
-        </div>
-
-        <div id="faqWrap" style="margin-top:10px;"></div>
         <h2>1) 이용일 / 인원</h2>
         <div class="row">
         <div class="field">
@@ -190,6 +180,7 @@
         <div class="step">
             <div class="left">
                 <div class="name">3시간권</div>
+                <label class="combChk"><input type="checkbox" id="q_lift3_comb"> 통합권</label>
                 <div class="hint">대인 / 소인 선택</div>
             </div>
             <div class="ctrl">
@@ -209,6 +200,7 @@
             <div class="step">
             <div class="left">
                 <div class="name">4시간권</div>
+                <label class="combChk"><input type="checkbox" id="q_lift4_comb"> 통합권</label>
             </div>
             <div class="ctrl">
                 대인
@@ -227,6 +219,7 @@
             <div class="step">
             <div class="left">
                 <div class="name">6시간권</div>
+                <label class="combChk"><input type="checkbox" id="q_lift6_comb"> 통합권</label>
             </div>
             <div class="ctrl">
                 대인
@@ -503,6 +496,7 @@
 
         <div class="row">
           <button class="btn primary" id="btnCopyQuote">견적 복사</button>
+          <button class="btn" id="btnQuoteToReserve">예약정보로 이어서 작성</button>
           <button class="btn danger" id="btnResetQuote">초기화</button>
         </div>
 
@@ -633,7 +627,6 @@
           <div class="row" style="align-items:center; margin-top:8px;">
             <button class="btn" type="button" id="r_peopleAdd">+ 추가</button>
             <div class="seg">
-              <label><input type="checkbox" id="r_liftCombined"> 통합권</label>
               <label><input type="checkbox" id="r_liftUnknown"> 리프트권 미정</label>
             </div>
           </div>
@@ -747,8 +740,12 @@ function formatWon(n) {
     const SHOP_GREETING = {
         choice: "안녕하세요 초이스스키샵입니다.",
         sky: "안녕하세요 스카이스키샵입니다.",
-        national: "안녕하세요 국가대표스키샵입니다."
+        national: "안녕하세요 국가대표스키샵입니다.",
+        nolleowa: "안녕하세요 놀러와스키샵입니다."
     };
+    // 놀러와 가격·옵션 구성은 초이스와 같다
+    PRICES.shops.nolleowa = PRICES.shops.choice;
+    function isChoicePriced(shop) { return shop === "choice" || shop === "nolleowa"; }
 
 
     // -------------------------
@@ -938,6 +935,7 @@ function renderLessonTeams() {
       tabReserve.classList.remove("active");
       viewQuote.style.display = "";
       viewReserve.style.display = "none";
+      document.body.classList.remove("mode-reserve");
       syncDayTypePill();
     });
 
@@ -946,6 +944,7 @@ function renderLessonTeams() {
       tabQuote.classList.remove("active");
       viewReserve.style.display = "";
       viewQuote.style.display = "none";
+      document.body.classList.add("mode-reserve");
       syncDayTypePill();
       updateReserveOutput();
     
@@ -1072,7 +1071,7 @@ if (isQuote) {
         liftTotal += amt;
         items.push({
             key: "lift3",
-            label: `리프트권(3시간 · ${dayType === "weekend" ? "주말" : "주중"})`,
+            label: `리프트권(3시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift3_comb").checked ? " · 통합권" : ""})`,
             amount: amt,
             original: amt,
             detail:
@@ -1088,7 +1087,7 @@ if (isQuote) {
         liftTotal += amt;
         items.push({
             key: "lift4",
-            label: `리프트권(4시간 · ${dayType === "weekend" ? "주말" : "주중"})`,
+            label: `리프트권(4시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift4_comb").checked ? " · 통합권" : ""})`,
             amount: amt,
             original: amt,
             detail:
@@ -1104,7 +1103,7 @@ if (isQuote) {
         liftTotal += amt;
         items.push({
             key: "lift6",
-            label: `리프트권(6시간 · ${dayType === "weekend" ? "주말" : "주중"})`,
+            label: `리프트권(6시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift6_comb").checked ? " · 통합권" : ""})`,
             amount: amt,
             original: amt,
             detail:
@@ -1154,8 +1153,8 @@ if (isQuote) {
       addLine(S.clothTypeLabel, S.clothHigh[dayType], clothHigh);
       addLine("프리미엄의류", S.clothPremium[dayType], clothPremium);
       addLine("보호대", C.pad, pad);
-      addLine(shop === "choice" ? "헬멧 + 고글" : "헬멧 또는 고글", C.helmet, helmet);
-      if (shop !== "choice") addLine("헬멧+고글", C.helmetSet, helmetSet);
+      addLine(isChoicePriced(shop) ? "헬멧 + 고글" : "헬멧 또는 고글", C.helmet, helmet);
+      if (!isChoicePriced(shop)) addLine("헬멧+고글", C.helmetSet, helmetSet);
     const lessonTeams = readCount("q_lessonTeam");
     if (lessonTeams > 0) {
         const lessonPrice = lessonTeams * 170000;
@@ -1261,54 +1260,6 @@ if (isQuote) {
       $("q_warn").textContent = warns.join("\n");
     }
 
-    function renderFaqFields() {
-      const wrap = document.getElementById("faqWrap");
-      const countEl = document.getElementById("q_faqCount");
-      if (!wrap || !countEl) return;
-
-      const n = Number(countEl.value || 0);
-
-      // 기존 입력값 유지
-      const prev = [];
-      for (let i = 1; i <= 20; i++) {
-        const q = document.getElementById(`q_faq_q_${i}`)?.value || "";
-        const a = document.getElementById(`q_faq_a_${i}`)?.value || "";
-        prev.push({ q, a });
-      }
-
-      wrap.innerHTML = "";
-
-      for (let i = 1; i <= n; i++) {
-        const item = document.createElement("div");
-        item.className = "card";
-        item.style.padding = "12px";
-        item.style.marginTop = "10px";
-
-        const saved = prev[i - 1] || { q: "", a: "" };
-
-        item.innerHTML = `
-          <div class="row">
-            <div class="field" style="min-width:240px;">
-              <label>기타사항 ${i} - 고객 질문</label>
-              <textarea id="q_faq_q_${i}" placeholder="예: 소인 장비도 성인과 동일 구성인가요?">${saved.q}</textarea>
-            </div>
-            <div class="field" style="min-width:240px;">
-              <label>기타사항 ${i} - 답변</label>
-              <textarea id="q_faq_a_${i}" placeholder="예: 네, 동일 구성으로 준비되며 키/발사이즈 기준으로 맞춰드립니다.">${saved.a}</textarea>
-            </div>
-          </div>
-        `;
-        wrap.appendChild(item);
-      }
-
-      // 입력 변화 시 견적 텍스트 갱신
-      wrap.querySelectorAll("textarea").forEach(el => {
-        el.addEventListener("input", updateQuote);
-      });
-
-      updateQuote();
-    }
-
     function updateQuote() {
       enforceQuoteRules();
       syncRoomRates();
@@ -1332,27 +1283,6 @@ const greeting = SHOP_GREETING[shop] || "";
 if (greeting) {
   lines.push(greeting);
   lines.push("");
-}
-
-// Q&A (입력된 쌍만)
-const faqPairs = [];
-const faqN = Number(document.getElementById("q_faqCount")?.value || 0);
-for (let i = 1; i <= faqN; i++) {
-  const q = (document.getElementById(`q_faq_q_${i}`)?.value || "").trim();
-  const a = (document.getElementById(`q_faq_a_${i}`)?.value || "").trim();
-  if (q && a) faqPairs.push({ q, a });
-}
-
-if (faqPairs.length > 0) {
-  lines.push("작성해주신 문의사항에 대해 먼저 안내드립니다.");
-  lines.push("");
-  lines.push("[Q  &  A]");
-  lines.push("");
-  for (const p of faqPairs) {
-    lines.push(`Q. ${p.q}`);
-    lines.push(`A. ${p.a}`);
-    lines.push("");
-  }
 }
 
 // 견적 안내/총액 라인 출력 (체크박스 제어)
@@ -1426,7 +1356,11 @@ if (isChecked("opt_showLessonInfo")) {
   lines.push("");
   lines.push("SB아카데미(강사 선택 가능)");
   lines.push("사이트: https://sbski.co.kr/");
-  lines.push(shop === "choice" ? "강습 예약: 위 사이트에서 직접 예약하시거나 초이스스키샵(010-5888-3421)으로 전화 문의 부탁드립니다." : "유선문의: 010.3600.1196");
+  const LESSON_CONTACT = {
+    choice: "강습 예약: 위 사이트에서 직접 예약하시거나 초이스스키샵(010-5888-3421)으로 전화 문의 부탁드립니다.",
+    nolleowa: "강습 예약: 위 사이트에서 직접 예약하시거나 놀러와스키샵(010-9616-3421)으로 전화 문의 부탁드립니다.",
+  };
+  lines.push(LESSON_CONTACT[shop] || "유선문의: 010.3600.1196");
 }
 
 // 숙박&쿠폰 안내 (선택항목 없어도 체크면 출력)
@@ -1482,6 +1416,10 @@ const RESERVE_LINKS = {
     home: "http://okmuju.com/bbs/write.php?bo_table=08",
     naver: "https://booking.naver.com/booking/5/bizes/305178/items/3643073?",
   },
+  nolleowa: {
+    home: "https://www.nolleowaski.com/",
+    naver: "https://booking.naver.com/booking/5/bizes/1763287",
+  },
 };
 
 if (showReserve && shopVal && RESERVE_LINKS[shopVal]) {
@@ -1521,7 +1459,7 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       `${S.clothTypeLabel} (${dayLabel}) ${S.clothHigh[dayType].toLocaleString()} / ` +
       `프리미엄의류 (${dayLabel}) ${S.clothPremium[dayType].toLocaleString()}`
       );
-      if (shop === "choice") priceRef.push(`보호대 5,000 / 장갑 5,000`);
+      if (isChoicePriced(shop)) priceRef.push(`보호대 5,000 / 장갑 5,000`);
       else priceRef.push(`보호대 5,000`);
       priceRef.push(`헬멧or고글 10,000 / 헬멧+고글 15,000`);
       priceRef.push("");
@@ -1586,12 +1524,10 @@ $("q_breakdown").textContent = lines.join("\n").trim();
             for (const k in lessonState) delete lessonState[k];
         }  
 
-        // 0) 기타사항(Q&A) 초기화
-        $("q_faqCount").value = "0";
-        $("faqWrap").innerHTML = "";
 
 
         $("q_memo").value = "";
+        ["3", "4", "6"].forEach((h) => { $("q_lift" + h + "_comb").checked = false; });
       
         // 쿠폰 초기화
         couponApplied = false;
@@ -1714,6 +1650,7 @@ $("r_date").addEventListener("change", () => {
     });
 
     $("q_memo").addEventListener("input", updateQuote);
+    ["3", "4", "6"].forEach((h) => $("q_lift" + h + "_comb").addEventListener("change", updateQuote));
     $("q_showReserveLink")?.addEventListener("change", updateQuote);
     document.getElementById("q_lesson_name")?.addEventListener("input", updateQuote);
     document.getElementById("q_lesson_phone")?.addEventListener("input", updateQuote);
@@ -1749,11 +1686,11 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
     // -------------------------
     const RESERVE_PEOPLE_TYPES = [["3", "3시간권"], ["4", "4시간권"], ["6", "6시간권"], ["none", "리프트권 미필요"]];
     let reservePeopleSeq = 0;
-    function addReservePeopleRow(type) {
+    function addReservePeopleRow(type, comb) {
       reservePeopleSeq += 1;
       const n = reservePeopleSeq;
       const row = document.createElement("div");
-      row.className = "step peopleRow";
+      row.className = "step peopleRow" + (type === "none" ? " is-none" : "");
       row.innerHTML = `
         <select data-people-type aria-label="권종">${RESERVE_PEOPLE_TYPES.map(([k, label]) => `<option value="${k}"${k === type ? " selected" : ""}>${label}</option>`).join("")}</select>
         <button class="btn danger" type="button" data-remove-people>삭제</button>
@@ -1766,18 +1703,24 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
           <button class="btn mini" data-step="r_p${n}_child" data-delta="-1">−</button>
           <span class="count" id="r_p${n}_child">0</span>
           <button class="btn mini" data-step="r_p${n}_child" data-delta="1">+</button></span>
+          <label class="combChk"><input type="checkbox" data-people-comb${comb ? " checked" : ""}> 통합권</label>
         </div>`;
       $("r_peopleRows").appendChild(row);
+      return n;
     }
-    // 권종별 합계 { "3": {a, c}, "4": …, "none": … } (같은 권종 줄이 여러 개면 더한다)
+    // 권종별 합계 { "3": {a, c, ca, cc}, …, "none": … }. ca·cc는 그중 통합권 인원 (같은 권종 줄이 여러 개면 더한다)
     function readReservePeople() {
       const out = {};
-      RESERVE_PEOPLE_TYPES.forEach(([k]) => { out[k] = { a: 0, c: 0 }; });
+      RESERVE_PEOPLE_TYPES.forEach(([k]) => { out[k] = { a: 0, c: 0, ca: 0, cc: 0 }; });
       document.querySelectorAll("#r_peopleRows .peopleRow").forEach((row) => {
         const type = row.querySelector("[data-people-type]").value;
         const [a, c] = [...row.querySelectorAll(".count")].map((el) => Number(el.textContent) || 0);
         out[type].a += a;
         out[type].c += c;
+        if (type !== "none" && row.querySelector("[data-people-comb]").checked) {
+          out[type].ca += a;
+          out[type].cc += c;
+        }
       });
       return out;
     }
@@ -1786,12 +1729,12 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
     }
     function resetReservePeople() {
       $("r_peopleRows").innerHTML = "";
-      addReservePeopleRow("3");
+      addReservePeopleRow("3", false);
     }
     $("r_peopleAdd").addEventListener("click", () => {
       const used = [...document.querySelectorAll("#r_peopleRows [data-people-type]")].map((s) => s.value);
       const next = RESERVE_PEOPLE_TYPES.find(([k]) => !used.includes(k)) || RESERVE_PEOPLE_TYPES[0];
-      addReservePeopleRow(next[0]);
+      addReservePeopleRow(next[0], false);
       updateReserveOutput();
     });
     $("r_peopleRows").addEventListener("click", (e) => {
@@ -1799,8 +1742,15 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
       e.target.closest(".peopleRow").remove();
       updateReserveOutput();
     });
-    $("r_peopleRows").addEventListener("change", updateReserveOutput);
-    $("r_liftCombined").addEventListener("change", updateReserveOutput);
+    $("r_peopleRows").addEventListener("change", (e) => {
+      // 리프트권 미필요로 바꾸면 그 줄의 통합권은 숨기고 끈다
+      if (e.target.matches("[data-people-type]")) {
+        const row = e.target.closest(".peopleRow");
+        row.classList.toggle("is-none", e.target.value === "none");
+        if (e.target.value === "none") row.querySelector("[data-people-comb]").checked = false;
+      }
+      updateReserveOutput();
+    });
     resetReservePeople();
 
     // 강습 신청 체크: 켜면 1팀부터, 팀 수를 0으로 줄이면 다시 꺼진다
@@ -1828,11 +1778,15 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
         ? "미정"
         : (document.getElementById("r_time")?.value || "미정");
 
-      // 인원: 권종별 대인/소인 (리프트권 미필요 포함) + 통합권
+      // 인원: 권종별 대인/소인 (리프트권 미필요 포함). 통합권 인원은 따로 "4시간권 통합권 대인 2"
       const people = readReservePeople();
-      const peopleParts = RESERVE_PEOPLE_TYPES.filter(([k]) => people[k].a + people[k].c > 0).map(([k, label]) =>
-        label + " " + [people[k].a ? "대인 " + people[k].a : "", people[k].c ? "소인 " + people[k].c : ""].filter(Boolean).join(" · "));
-      if ($("r_liftCombined").checked) peopleParts.push("통합권");
+      const who = (a, c) => [a ? "대인 " + a : "", c ? "소인 " + c : ""].filter(Boolean).join(" · ");
+      const peopleParts = [];
+      RESERVE_PEOPLE_TYPES.forEach(([k, label]) => {
+        const x = people[k];
+        if (x.a - x.ca + x.c - x.cc > 0) peopleParts.push(label + " " + who(x.a - x.ca, x.c - x.cc));
+        if (x.ca + x.cc > 0) peopleParts.push(label + " 통합권 " + who(x.ca, x.cc));
+      });
       const unknown = $("r_liftUnknown").checked;
       const lift = peopleParts.length
         ? peopleParts.join(", ") + (unknown ? " (+ 리프트권 미정 있음)" : "")
@@ -1902,7 +1856,6 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
 
       resetReservePeople();
       $("r_liftUnknown").checked = false;
-      $("r_liftCombined").checked = false;
       
       // ✅ 강습 초기화
       setCount("r_lessonTeam", 0);
@@ -1935,15 +1888,16 @@ updateReserveOutput();
       if (phone) p.set("phone", phone);
       if ($("r_date").value) p.set("date", $("r_date").value);
       if (!$("r_timeUnknown").checked && $("r_time").value) p.set("time", $("r_time").value);
-      // 인원: 3·4·6시간권은 l3a/l3c…, 리프트권 미필요는 nla/nlc, 통합권은 combined=1
+      // 인원: 3·4·6시간권은 l3a/l3c…(전체), 그중 통합권은 c3a/c3c…, 리프트권 미필요는 nla/nlc
       const people = readReservePeople();
       for (const h of ["3", "4", "6"]) {
         if (people[h].a) p.set("l" + h + "a", people[h].a);
         if (people[h].c) p.set("l" + h + "c", people[h].c);
+        if (people[h].ca) p.set("c" + h + "a", people[h].ca);
+        if (people[h].cc) p.set("c" + h + "c", people[h].cc);
       }
       if (people.none.a) p.set("nla", people.none.a);
       if (people.none.c) p.set("nlc", people.none.c);
-      if ($("r_liftCombined").checked) p.set("combined", "1");
       const teams = [];
       for (let i = 1; i <= readCount("r_lessonTeam"); i++) {
         const time = document.getElementById("r_lesson_" + i + "_time")?.value || "";
@@ -1958,7 +1912,55 @@ updateReserveOutput();
       window.open("https://akico99.github.io/muju-reservation/#new?" + p.toString(), "_blank", "noopener");
     });
 
-    // 예약정보 탭의 매장 선택은 견적 탭 매장 선택과 같은 값을 쓴다 (놀러와는 예약정보 탭에만 있음)
+    // -------------------------
+    // 견적내기 → 예약정보 입력: 이용일·리프트권(통합권 포함)·강습·예약자·메모를 옮기고 예약정보 탭에서 이어서 작성
+    // -------------------------
+    $("btnQuoteToReserve").addEventListener("click", () => {
+      if ($("q_date").value) {
+        $("r_date").value = $("q_date").value;
+        $("r_date").dispatchEvent(new Event("change"));
+      }
+      $("r_peopleRows").innerHTML = "";
+      for (const h of ["3", "4", "6"]) {
+        const a = readCount("q_lift" + h + "_adult");
+        const c = readCount("q_lift" + h + "_child");
+        if (a + c === 0) continue;
+        const n = addReservePeopleRow(h, $("q_lift" + h + "_comb").checked);
+        setCount("r_p" + n + "_adult", a);
+        setCount("r_p" + n + "_child", c);
+      }
+      if (!$("r_peopleRows").children.length) addReservePeopleRow("3", false);
+
+      // 강습 팀: 견적 탭의 팀별 인원·시간·종목을 그대로
+      const teams = readCount("q_lessonTeam");
+      for (const k in reserveLessonState) delete reserveLessonState[k];
+      for (let i = 1; i <= teams; i++) {
+        reserveLessonState[i] = {
+          cnt: readCount(`q_lesson_${i}_cnt`) || 1,
+          time: document.getElementById(`q_lesson_${i}_time`)?.value || "오전",
+          type: document.querySelector(`input[name="q_lesson_${i}_type"]:checked`)?.value || "ski",
+        };
+      }
+      $("r_lessonTeamsWrap").innerHTML = "";
+      setCount("r_lessonTeam", teams);
+      renderReserveLessonTeams();
+      syncReserveLessonToggle();
+
+      // 강습 예약자명·연락처가 있으면 예약 탭 이름·연락처가 비어 있을 때 채운다
+      const leaderName = ($("q_lesson_name")?.value || "").trim();
+      const leaderPhone = ($("q_lesson_phone")?.value || "").trim();
+      if (leaderName && !$("r_name").value.trim()) $("r_name").value = leaderName;
+      if (leaderPhone && !$("r_phone").value.trim()) $("r_phone").value = leaderPhone;
+      const memo = ($("q_memo").value || "").trim();
+      if (memo) $("r_memo").value = memo;
+
+      tabReserve.click();
+      updateReserveOutput();
+      window.scrollTo(0, 0);
+      toast("견적 내용을 예약정보로 옮겼습니다");
+    });
+
+    // 예약정보 탭의 매장 선택은 견적 탭 매장 선택과 같은 값을 쓴다
     document.querySelectorAll('input[name="shop"]').forEach((el) => el.addEventListener("change", () => {
       const r = document.querySelector('input[name="r_shop"][value="' + el.value + '"]');
       if (el.checked && r) r.checked = true;
@@ -2024,7 +2026,7 @@ updateReserveOutput();
         // 초이스: 10,000원 항목이 "헬멧 + 고글"(고글 포함), 15,000원 세트는 숨김
         const helmetLabel = document.getElementById("helmetLabel");
         const helmetSetRow = document.getElementById("helmetSetRow");
-        if (shop === "choice") {
+        if (isChoicePriced(shop)) {
             if (helmetLabel) helmetLabel.textContent = "헬멧 + 고글";
             if (helmetSetRow) helmetSetRow.style.display = "none";
             setCount("q_helmetSet", 0);
@@ -2089,13 +2091,6 @@ updateReserveOutput();
     syncDayTypePill();
     syncClothLabel();
     syncGlovesUI();
-    document.addEventListener("DOMContentLoaded", () => {
-      const countEl = document.getElementById("q_faqCount");
-      if (countEl) {
-        countEl.addEventListener("change", renderFaqFields);
-      }
-      renderFaqFields(); // 최초 1회 렌더 (0개면 아무것도 안 보임)
-    });
     toggleLessonLeaderWrap();
     renderLessonTeams();
 
