@@ -101,6 +101,15 @@
     input[type="date"]{ -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; min-height:42px; text-align:left; }
     input[type="date"]::-webkit-date-and-time-value{ text-align:left; }
     #q_room_nights{ width:100%; min-width:0; min-height:42px; }
+    /* 예약 탭 인원 선택 줄: [권종 · 삭제] / [대인 · 소인] */
+    .peopleRow select { flex: 1 1 140px; font-weight: 800; }
+    .peopleRow .ctrl { flex: 1 1 100%; flex-wrap: wrap; gap: 8px 16px; }
+    .pgrp { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    /* 예약 탭 강습 팀 줄: 좁은 화면에서 스키·보드 선택이 화면 밖으로 나가지 않게 줄바꿈 */
+    #r_lessonTeamsWrap .ctrl { flex-shrink: 1; min-width: 0; }
+    /* 예약사이트로 보내기: 예약 안내 정리본 아래 큰 버튼 */
+    .sendBig { width: 100%; padding: 18px 12px; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; color: #06231d;
+      background: linear-gradient(135deg, #5eead4, #34d399); box-shadow: 0 8px 24px rgba(94,234,212,0.25); }
   </style>
 </head>
 
@@ -619,150 +628,41 @@
         <div style="height:10px"></div>
 
         <div class="field">
-          <label>리프트권 (시간권별 인원, 여러 개 선택 가능)</label>
+          <label>인원 선택 (권종별 대인·소인, 다른 권종은 + 추가)</label>
+          <div id="r_peopleRows" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div class="row" style="align-items:center; margin-top:8px;">
+            <button class="btn" type="button" id="r_peopleAdd">+ 추가</button>
+            <div class="seg">
+              <label><input type="checkbox" id="r_liftCombined"> 통합권</label>
+              <label><input type="checkbox" id="r_liftUnknown"> 리프트권 미정</label>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+        <h2>2) 강습</h2>
+        <div class="seg">
+          <label><input type="checkbox" id="r_lessonOn"> 강습 신청</label>
+        </div>
+        <!-- 강습 신청에 체크했을 때만 보인다 -->
+        <div id="r_lessonArea" style="display:none; margin-top:10px;">
           <div class="step">
             <div class="left">
-              <div class="name">3시간권</div>
+              <div class="name">강습 팀 수</div>
+              <div class="hint">1팀 = 170,000원 (주중/주말 동일)</div>
             </div>
+
             <div class="ctrl">
-              대인
-              <button class="btn mini" data-step="r_lift3_adult" data-delta="-1">−</button>
-              <div class="count" id="r_lift3_adult">0</div>
-              <button class="btn mini" data-step="r_lift3_adult" data-delta="1">+</button>
-
-              소인
-              <button class="btn mini" data-step="r_lift3_child" data-delta="-1">−</button>
-              <div class="count" id="r_lift3_child">0</div>
-              <button class="btn mini" data-step="r_lift3_child" data-delta="1">+</button>
+              <button class="btn mini" data-step="r_lessonTeam" data-delta="-1">−</button>
+              <div class="count" id="r_lessonTeam">0</div>
+              <button class="btn mini" data-step="r_lessonTeam" data-delta="1">+</button>
             </div>
           </div>
-          <div class="step">
-            <div class="left">
-              <div class="name">4시간권</div>
-            </div>
-            <div class="ctrl">
-              대인
-              <button class="btn mini" data-step="r_lift4_adult" data-delta="-1">−</button>
-              <div class="count" id="r_lift4_adult">0</div>
-              <button class="btn mini" data-step="r_lift4_adult" data-delta="1">+</button>
-
-              소인
-              <button class="btn mini" data-step="r_lift4_child" data-delta="-1">−</button>
-              <div class="count" id="r_lift4_child">0</div>
-              <button class="btn mini" data-step="r_lift4_child" data-delta="1">+</button>
-            </div>
-          </div>
-          <div class="step">
-            <div class="left">
-              <div class="name">6시간권</div>
-            </div>
-            <div class="ctrl">
-              대인
-              <button class="btn mini" data-step="r_lift6_adult" data-delta="-1">−</button>
-              <div class="count" id="r_lift6_adult">0</div>
-              <button class="btn mini" data-step="r_lift6_adult" data-delta="1">+</button>
-
-              소인
-              <button class="btn mini" data-step="r_lift6_child" data-delta="-1">−</button>
-              <div class="count" id="r_lift6_child">0</div>
-              <button class="btn mini" data-step="r_lift6_child" data-delta="1">+</button>
-            </div>
-          </div>
-          <label style="display:block;margin-top:8px;"><input type="checkbox" id="r_liftUnknown"> 리프트권 미정</label>
+          <div id="r_lessonTeamsWrap" style="margin-top:10px;"></div>
         </div>
 
         <div style="height:14px"></div>
-
-        <h2>2) 렌탈</h2>
-        <div class="pill">총 인원: <b id="r_totalPeople">0</b>명</div>
-
-        <div style="height:12px"></div>
-
-        <div class="row">
-          <div class="field">
-            <div class="step">
-              <div class="left">
-                <div class="name">장비</div>
-                <div class="hint">렌탈 인원</div>
-              </div>
-              <div class="ctrl">
-                <button class="btn mini" data-step="r_equipment" data-delta="-1">−</button>
-                <div class="count" id="r_equipment">0</div>
-                <button class="btn mini" data-step="r_equipment" data-delta="1">+</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="step">
-              <div class="left">
-                <div class="name">의류</div>
-                <div class="hint">렌탈 인원</div>
-              </div>
-              <div class="ctrl">
-                <button class="btn mini" data-step="r_cloth" data-delta="-1">−</button>
-                <div class="count" id="r_cloth">0</div>
-                <button class="btn mini" data-step="r_cloth" data-delta="1">+</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style="height:14px"></div>
-        
-        <div style="height:14px"></div>
-        <h2>3) 강습</h2>
-
-        <div class="step">
-          <div class="left">
-            <div class="name">강습 팀 수</div>
-            <div class="hint">1팀 = 170,000원 (주중/주말 동일)</div>
-          </div>
-
-          <div class="ctrl">
-            <button class="btn mini" data-step="r_lessonTeam" data-delta="-1">−</button>
-            <div class="count" id="r_lessonTeam">0</div>
-            <button class="btn mini" data-step="r_lessonTeam" data-delta="1">+</button>
-          </div>
-        </div>
-
-        <!-- 팀 수 1 이상일 때만 보이게 -->
-        <div id="r_lessonTeamsWrap" style="margin-top:10px;"></div>
-
-        <h2>4) 리조트 객실</h2>
-        <div class="step">
-          <div class="left">
-            <div class="name">실버</div>
-          </div>
-          <div class="ctrl">
-            <button class="btn mini" data-step="r_room_silver" data-delta="-1">−</button>
-            <div class="count" id="r_room_silver">0</div>
-            <button class="btn mini" data-step="r_room_silver" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="step">
-          <div class="left">
-            <div class="name">골드</div>
-          </div>
-          <div class="ctrl">
-            <button class="btn mini" data-step="r_room_gold" data-delta="-1">−</button>
-            <div class="count" id="r_room_gold">0</div>
-            <button class="btn mini" data-step="r_room_gold" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="step">
-          <div class="left">
-            <div class="name">로얄</div>
-          </div>
-          <div class="ctrl">
-            <button class="btn mini" data-step="r_room_royal" data-delta="-1">−</button>
-            <div class="count" id="r_room_royal">0</div>
-            <button class="btn mini" data-step="r_room_royal" data-delta="1">+</button>
-          </div>
-        </div>
-
-        <div style="height:14px"></div>
-        <h2>5) 메모</h2>
+        <h2>3) 메모</h2>
         <div class="field">
           <textarea id="r_memo" placeholder="예: 픽업 문의 / 사이즈 / 결제 방식 / 요청사항"></textarea>
         </div>
@@ -771,7 +671,6 @@
         <div class="row">
           <button class="btn primary" id="btnCopyReserve">정리본 복사</button>
           <button class="btn" id="btnCopyReserveWithQuote">정리본+견적 같이 복사</button>
-          <button class="btn" id="btnSendReserve">예약사이트로 보내기</button>
           <button class="btn danger" id="btnResetReserve">초기화</button>
         </div>
       </div>
@@ -785,6 +684,7 @@
         <div class="card">
           <textarea class="outBox" id="r_output" readonly></textarea>
         </div>
+        <button class="btn sendBig" type="button" id="btnSendReserve">예약사이트로 보내기</button>
 
         <div class="note">Tip) 견적 화면에서 “예약으로 넘기기”가 필요하면, 이후 버튼 하나로 자동 채움도 쉽게 추가됩니다.</div>
       </div>
@@ -1091,13 +991,13 @@ function renderLessonTeams() {
       
       if (id === "r_lessonTeam") {
         renderReserveLessonTeams();
-}
+        syncReserveLessonToggle();
+      }
 
 if (isQuote) {
         enforceQuoteRules();
         updateQuote();
       } else {
-        enforceReserveRules();
         updateReserveOutput();
       }
     });
@@ -1844,29 +1744,77 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
     });
 
 
-    function reserveLiftPeople() {
-      return ["3", "4", "6"].reduce((sum, h) =>
-        sum + readCount("r_lift" + h + "_adult") + readCount("r_lift" + h + "_child"), 0);
+    // -------------------------
+    // 예약 탭 인원 선택: 한 줄 = 권종(리프트권 미필요 포함) · 대인 · 소인. 다른 권종은 + 추가
+    // -------------------------
+    const RESERVE_PEOPLE_TYPES = [["3", "3시간권"], ["4", "4시간권"], ["6", "6시간권"], ["none", "리프트권 미필요"]];
+    let reservePeopleSeq = 0;
+    function addReservePeopleRow(type) {
+      reservePeopleSeq += 1;
+      const n = reservePeopleSeq;
+      const row = document.createElement("div");
+      row.className = "step peopleRow";
+      row.innerHTML = `
+        <select data-people-type aria-label="권종">${RESERVE_PEOPLE_TYPES.map(([k, label]) => `<option value="${k}"${k === type ? " selected" : ""}>${label}</option>`).join("")}</select>
+        <button class="btn danger" type="button" data-remove-people>삭제</button>
+        <div class="ctrl">
+          <span class="pgrp">대인
+          <button class="btn mini" data-step="r_p${n}_adult" data-delta="-1">−</button>
+          <span class="count" id="r_p${n}_adult">0</span>
+          <button class="btn mini" data-step="r_p${n}_adult" data-delta="1">+</button></span>
+          <span class="pgrp">소인
+          <button class="btn mini" data-step="r_p${n}_child" data-delta="-1">−</button>
+          <span class="count" id="r_p${n}_child">0</span>
+          <button class="btn mini" data-step="r_p${n}_child" data-delta="1">+</button></span>
+        </div>`;
+      $("r_peopleRows").appendChild(row);
     }
-
-    function enforceReserveRules() {
-        const liftPeople = reserveLiftPeople();
-
-        const equipment = readCount("r_equipment");
-        const cloth = readCount("r_cloth");
-
-        // 총 인원 = 리프트권 인원 / 장비 / 의류 중 큰 값
-        const total = Math.max(liftPeople, equipment, cloth);
-
-        // 기존 UI가 r_totalPeople을 "리프트권 인원"이라고 쓰고 있지만,
-        // 네 요구대로라면 여기엔 "총 인원" 개념이 들어가는 게 맞음
-        $("r_totalPeople").textContent = String(total);
-
-        // ✅ 이제 렌탈 인원은 리프트 인원과 무관하게 조절 가능
-        // (원하면 상한만 99로 제한)
-        setCount("r_equipment", clamp(equipment, 0, 99));
-        setCount("r_cloth", clamp(cloth, 0, 99));
+    // 권종별 합계 { "3": {a, c}, "4": …, "none": … } (같은 권종 줄이 여러 개면 더한다)
+    function readReservePeople() {
+      const out = {};
+      RESERVE_PEOPLE_TYPES.forEach(([k]) => { out[k] = { a: 0, c: 0 }; });
+      document.querySelectorAll("#r_peopleRows .peopleRow").forEach((row) => {
+        const type = row.querySelector("[data-people-type]").value;
+        const [a, c] = [...row.querySelectorAll(".count")].map((el) => Number(el.textContent) || 0);
+        out[type].a += a;
+        out[type].c += c;
+      });
+      return out;
     }
+    function reservePeopleTotal(people) {
+      return Object.values(people).reduce((sum, x) => sum + x.a + x.c, 0);
+    }
+    function resetReservePeople() {
+      $("r_peopleRows").innerHTML = "";
+      addReservePeopleRow("3");
+    }
+    $("r_peopleAdd").addEventListener("click", () => {
+      const used = [...document.querySelectorAll("#r_peopleRows [data-people-type]")].map((s) => s.value);
+      const next = RESERVE_PEOPLE_TYPES.find(([k]) => !used.includes(k)) || RESERVE_PEOPLE_TYPES[0];
+      addReservePeopleRow(next[0]);
+      updateReserveOutput();
+    });
+    $("r_peopleRows").addEventListener("click", (e) => {
+      if (!e.target.matches("[data-remove-people]")) return;
+      e.target.closest(".peopleRow").remove();
+      updateReserveOutput();
+    });
+    $("r_peopleRows").addEventListener("change", updateReserveOutput);
+    $("r_liftCombined").addEventListener("change", updateReserveOutput);
+    resetReservePeople();
+
+    // 강습 신청 체크: 켜면 1팀부터, 팀 수를 0으로 줄이면 다시 꺼진다
+    function syncReserveLessonToggle() {
+      const on = readCount("r_lessonTeam") > 0;
+      $("r_lessonOn").checked = on;
+      $("r_lessonArea").style.display = on ? "" : "none";
+    }
+    $("r_lessonOn").addEventListener("change", () => {
+      setCount("r_lessonTeam", $("r_lessonOn").checked ? Math.max(1, readCount("r_lessonTeam")) : 0);
+      renderReserveLessonTeams();
+      syncReserveLessonToggle();
+      updateReserveOutput();
+    });
 
 
     function updateReserveOutput() {
@@ -1880,22 +1828,16 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
         ? "미정"
         : (document.getElementById("r_time")?.value || "미정");
 
-      // 리프트권: 시간권별 대인/소인 (여러 개 가능)
-      const liftParts = [];
-      for (const h of ["3", "4", "6"]) {
-        const a = readCount("r_lift" + h + "_adult");
-        const c = readCount("r_lift" + h + "_child");
-        if (a + c === 0) continue;
-        const who = [a ? "대인 " + a : "", c ? "소인 " + c : ""].filter(Boolean).join(" · ");
-        liftParts.push(h + "시간권 " + who);
-      }
-      const lift = liftParts.length
-        ? liftParts.join(", ") + (document.getElementById("r_liftUnknown")?.checked ? " (+ 미정 있음)" : "")
-        : (document.getElementById("r_liftUnknown")?.checked ? "미정" : "없음");
-
-      const equipment = readCount("r_equipment");
-      const cloth = readCount("r_cloth");
-      const total = Math.max(reserveLiftPeople(), equipment, cloth);
+      // 인원: 권종별 대인/소인 (리프트권 미필요 포함) + 통합권
+      const people = readReservePeople();
+      const peopleParts = RESERVE_PEOPLE_TYPES.filter(([k]) => people[k].a + people[k].c > 0).map(([k, label]) =>
+        label + " " + [people[k].a ? "대인 " + people[k].a : "", people[k].c ? "소인 " + people[k].c : ""].filter(Boolean).join(" · "));
+      if ($("r_liftCombined").checked) peopleParts.push("통합권");
+      const unknown = $("r_liftUnknown").checked;
+      const lift = peopleParts.length
+        ? peopleParts.join(", ") + (unknown ? " (+ 리프트권 미정 있음)" : "")
+        : (unknown ? "리프트권 미정" : "없음");
+      const total = reservePeopleTotal(people);
 
       const memo = document.getElementById("r_memo")?.value || "-";
 
@@ -1938,14 +1880,7 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
       =============================== */
       lines.push(`이용일: ${date}`);
       lines.push(`방문시간: ${visitTime}`);
-      lines.push(`리프트권: ${lift}`);
-      const roomParts = [["silver", "실버"], ["gold", "골드"], ["royal", "로얄"]]
-        .map(([rk, rn]) => [rn, readCount("r_room_" + rk)])
-        .filter(([, n]) => n > 0)
-        .map(([rn, n]) => rn + " " + n + "실");
-      if (roomParts.length) lines.push("리조트 객실: " + roomParts.join(" · "));
-      lines.push("");
-      lines.push(`장비: ${equipment}명 / 의류: ${cloth}명`);
+      lines.push(`인원: ${lift}`);
       lines.push(`총 인원: ${total}명`);
       lines.push("");
       lines.push(`메모: ${memo}`);
@@ -1965,9 +1900,9 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
       $("r_timeUnknown").checked = false;
       $("r_time").disabled = false;
 
-      ["r_equipment","r_cloth","r_lift3_adult","r_lift3_child","r_lift4_adult","r_lift4_child","r_lift6_adult","r_lift6_child","r_room_silver","r_room_gold","r_room_royal"].forEach(id => setCount(id, 0));
+      resetReservePeople();
       $("r_liftUnknown").checked = false;
-      $("r_totalPeople").textContent = "0";
+      $("r_liftCombined").checked = false;
       
       // ✅ 강습 초기화
       setCount("r_lessonTeam", 0);
@@ -1976,6 +1911,7 @@ $("r_liftUnknown").addEventListener("change", updateReserveOutput);
       const rn = document.getElementById("r_lesson_name"); if (rn) rn.value = "";
       const rp = document.getElementById("r_lesson_phone"); if (rp) rp.value = "";
       for (const k in reserveLessonState) delete reserveLessonState[k];
+      syncReserveLessonToggle();
 
 updateReserveOutput();
       syncDayTypePill();
@@ -1999,14 +1935,15 @@ updateReserveOutput();
       if (phone) p.set("phone", phone);
       if ($("r_date").value) p.set("date", $("r_date").value);
       if (!$("r_timeUnknown").checked && $("r_time").value) p.set("time", $("r_time").value);
+      // 인원: 3·4·6시간권은 l3a/l3c…, 리프트권 미필요는 nla/nlc, 통합권은 combined=1
+      const people = readReservePeople();
       for (const h of ["3", "4", "6"]) {
-        const a = readCount("r_lift" + h + "_adult");
-        const c = readCount("r_lift" + h + "_child");
-        if (a) p.set("l" + h + "a", a);
-        if (c) p.set("l" + h + "c", c);
+        if (people[h].a) p.set("l" + h + "a", people[h].a);
+        if (people[h].c) p.set("l" + h + "c", people[h].c);
       }
-      if (readCount("r_equipment")) p.set("eq", readCount("r_equipment"));
-      if (readCount("r_cloth")) p.set("cl", readCount("r_cloth"));
+      if (people.none.a) p.set("nla", people.none.a);
+      if (people.none.c) p.set("nlc", people.none.c);
+      if ($("r_liftCombined").checked) p.set("combined", "1");
       const teams = [];
       for (let i = 1; i <= readCount("r_lessonTeam"); i++) {
         const time = document.getElementById("r_lesson_" + i + "_time")?.value || "";
@@ -2015,15 +1952,6 @@ updateReserveOutput();
       }
       // 강습 팀별 인원: 오전스키:2,오후보드:1
       if (teams.length) p.set("lessons", teams.map((t) => t.label + ":" + t.cnt).join(","));
-      // 리조트 객실: rooms=silver:1,gold:2 & room_date=숙박 시작일 & nights=박수
-      const rooms = ["silver", "gold", "royal"]
-        .map((rk) => [rk, readCount("r_room_" + rk)]).filter(([, n]) => n > 0).map(([rk, n]) => rk + ":" + n);
-      if (rooms.length) {
-        p.set("rooms", rooms.join(","));
-        const roomDate = $("q_room_date").value || $("r_date").value;
-        if (roomDate) p.set("room_date", roomDate);
-        if (Number($("q_room_nights").value) >= 1) p.set("nights", $("q_room_nights").value);
-      }
       const memo = ($("r_memo").value || "").trim();
       if (memo) p.set("memo", memo);
       p.set("src", "quote");
