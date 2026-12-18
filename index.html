@@ -112,7 +112,7 @@
       .step .ctrl { gap: 6px; }
       .mini { width: 32px; }
     }
-    /* 예약사이트 이동 및 문자 발송: 예약 안내 정리본 아래 큰 버튼 */
+    /* 예약사이트로 보내기: 예약 안내 정리본 아래 큰 버튼 */
     .sendBig { width: 100%; padding: 18px 12px; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; color: #06231d;
       background: linear-gradient(135deg, #5eead4, #34d399); box-shadow: 0 8px 24px rgba(94,234,212,0.25); }
     /* ===== 밝은 화면: 견적내기는 하늘색, 예약하기는 연한 초록 (탭마다 강조색만 바뀐다) ===== */
@@ -701,7 +701,7 @@
         <div class="card" id="r_guideBox" style="display:none;">
           <textarea class="outBox" id="r_output" readonly></textarea>
         </div>
-        <button class="btn sendBig" type="button" id="btnSendReserve">예약사이트 이동 및 문자 발송</button>
+        <button class="btn sendBig" type="button" id="btnSendReserve">예약사이트로 보내기</button>
       </div>
     </section>
   </div>
@@ -1969,9 +1969,8 @@ updateReserveOutput();
       updateReserveOutput();   // 숨겨져 있던 동안 높이가 0이 되므로 다시 맞춘다
     });
 
-    // 예약사이트 이동 및 문자 발송: 입력한 내용이 채워진 새 예약 화면을 새 탭으로 열고,
-    // 고객 연락처가 있으면 휴대폰 문자 앱을 예약 안내 내용이 채워진 채로 연다 (보내기는 문자 앱에서 직원이 누른다).
-    // 예약은 예약사이트에서 직원이 확인하고 저장할 때만 들어간다.
+    // 예약사이트로 보내기: 입력한 내용이 채워진 예약 등록 화면을 새 탭으로 연다.
+    // 직원이 확인하고 저장하면 국가대표·초이스는 미입금(입금 안내 문자), 스카이는 예약 완료(예약 완료 문자)로 들어간다.
     $("btnSendReserve").addEventListener("click", () => {
       const p = new URLSearchParams();
       p.set("store", document.querySelector('input[name="r_shop"]:checked')?.value || "choice");
@@ -2002,19 +2001,6 @@ updateReserveOutput();
       const memo = ($("r_memo").value || "").trim();
       if (memo) p.set("memo", memo);
       p.set("src", "quote");
-      const smsTo = phone.replace(/\D/g, "");
-      if (smsTo) {
-        updateReserveOutput();
-        // 아이폰은 sms:번호&body=, 그 밖의 휴대폰은 sms:번호?body=
-        const sep = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
-        const link = document.createElement("a");
-        link.href = "sms:" + smsTo + sep + "body=" + encodeURIComponent($("r_output").value);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      } else {
-        toast("연락처가 없어 문자는 열지 않았습니다");
-      }
       window.open("https://akico99.github.io/muju-reservation/#new?" + p.toString(), "_blank", "noopener");
     });
 
