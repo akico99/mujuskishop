@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>요미맘 × 스카이 × 국가대표 | 무주스키장 렌탈 특별가</title>
+<meta name="description" content="요미맘 팔로워 전용 무주스키장 렌탈 특별가. 장비·의류·헬멧·고글 풀세트 45,000원, 렌탈 고객 리프트권 정상가 27% 할인.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="요미맘 × 스카이 × 국가대표 무주스키장 렌탈 특별가">
+<meta property="og:description" content="풀세트 45,000원, 주중·주말 같은 가격. 리프트권 정상가 27% 할인.">
+<meta property="og:image" content="https://akico99.github.io/mujuskishop/yomimom/img/sky-store-2.jpg">
+<meta property="og:url" content="https://akico99.github.io/mujuskishop/yomimom/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0e2740;
+    --navy-2: #173a5c;
+    --ice: #eef4f9;
+    --line: #d8e3ec;
+    --text: #1b2733;
+    --muted: #5d6b78;
+    --accent: #ff5a36;
+    --sky: #1f7ae0;
+    --national: #d4372c;
+    --num: "Archivo Black", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    color: var(--text);
+    background: #dfe8f0;
+    line-height: 1.6;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 560px; margin: 0 auto; background: #fff; padding-bottom: 88px; }
+  img { display: block; width: 100%; height: auto; }
+  a { color: inherit; }
+  .num { font-family: var(--num); letter-spacing: -0.5px; }
+
+  /* 첫 화면 */
+  .hero { position: relative; background: var(--navy); color: #fff; overflow: hidden; }
+  .hero-photos { display: grid; grid-template-columns: 1fr 1fr; height: 300px; }
+  .hero-photos img { height: 100%; object-fit: cover; }
+  .hero-photos::after {
+    content: ""; position: absolute; inset: 0; height: 300px;
+    background: linear-gradient(180deg, rgba(14,39,64,0) 35%, rgba(14,39,64,1) 100%);
+  }
+  .hero-body { position: relative; padding: 0 22px 28px; margin-top: -70px; }
+  .collab { display: inline-block; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); }
+  .hero h1 { margin: 12px 0 6px; font-size: 30px; line-height: 1.3; letter-spacing: -1px; }
+  .hero-price { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .hero-price .label { font-size: 15px; font-weight: 700; color: #bcd3e8; }
+  .hero-price .value { font-family: var(--num); font-size: 46px; line-height: 1; color: #fff; }
+  .hero-price .value small { font-family: inherit; font-size: 22px; margin-left: 2px; }
+  .hero-sub { margin: 0; color: #bcd3e8; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 20px; padding: 0; list-style: none; }
+  .chips li { font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.1); }
+  .cta-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 50px; padding: 10px 12px; border-radius: 12px; border: 0;
+    font: inherit; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; text-align: center;
+  }
+  .btn-sky { background: var(--sky); color: #fff; }
+  .btn-national { background: var(--national); color: #fff; }
+  .btn-line { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+  .btn-dark { background: var(--navy); color: #fff; }
+  .hero-note { margin: 12px 0 0; font-size: 13px; color: #bcd3e8; }
+
+  /* 공통 섹션 */
+  section { padding: 40px 22px 8px; }
+  .eyebrow { font-family: var(--num); font-size: 13px; color: var(--accent); letter-spacing: 1px; }
+  h2 { margin: 4px 0 10px; font-size: 24px; line-height: 1.35; letter-spacing: -0.8px; color: var(--navy); }
+  h3 { margin: 28px 0 10px; font-size: 18px; color: var(--navy); letter-spacing: -0.4px; }
+  .lead { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  .notes { margin: 14px 0 0; padding: 0; list-style: none; }
+  .notes li { position: relative; padding-left: 14px; margin: 6px 0; font-size: 14px; color: var(--muted); }
+  .notes li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .notes b { color: var(--text); }
+  .box { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--ice); font-size: 14px; }
+  .box strong { color: var(--navy); }
+
+  /* 요금표 */
+  .price-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--navy); }
+  .price-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); font-weight: 700; }
+  .price-list .item small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .price-list .won { font-family: var(--num); font-size: 20px; color: var(--navy); white-space: nowrap; }
+  .price-list .won small { font-family: inherit; font-size: 13px; }
+  .price-list li.set { background: #fff4f0; border-radius: 0 0 12px 12px; padding: 16px 12px; border-bottom: 0; }
+  .price-list li.set .won { color: var(--accent); font-size: 26px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  thead th { background: var(--navy); color: #fff; font-weight: 700; }
+  thead th:first-child { border-radius: 10px 0 0 0; }
+  thead th:last-child { border-radius: 0 10px 0 0; }
+  tbody th { text-align: left; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .lift td s { display: block; color: #9aa7b3; font-size: 12px; }
+  .lift td b { font-family: var(--num); font-size: 16px; color: var(--navy); font-weight: 400; }
+  .lift-badge { display: inline-flex; align-items: baseline; gap: 6px; margin-bottom: 14px; }
+  .lift-badge .num { font-size: 40px; color: var(--accent); line-height: 1; }
+  .lift-badge span:last-child { font-weight: 800; color: var(--navy); }
+
+  /* 예약 방법 */
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { position: relative; padding: 0 0 18px 46px; counter-increment: step; }
+  .steps li::before {
+    content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 0;
+    width: 34px; height: 34px; border-radius: 10px; background: var(--navy); color: #fff;
+    font-family: var(--num); font-size: 13px; display: grid; place-items: center;
+  }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 4px; width: 2px; background: var(--line); }
+  .steps strong { display: block; font-size: 16px; color: var(--navy); }
+  .steps p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .code-box { margin-top: 6px; padding: 16px; border-radius: 14px; border: 2px dashed var(--accent); background: #fff8f5; text-align: center; }
+  .code-box .code { font-size: 20px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+  .code-box p { margin: 6px 0 12px; font-size: 13px; color: var(--muted); }
+  .code-box .btn { min-height: 42px; width: 100%; }
+
+  /* 매장 비교 */
+  .compare th, .compare td { font-size: 14px; }
+  .compare thead th.sky { background: var(--sky); }
+  .compare thead th.national { background: var(--national); }
+  .shop { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .shop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .shop-head .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .shop-head h3 { margin: 0; }
+  .shop p.desc { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+  .gallery {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 8px;
+    overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -22px; padding: 0 22px 6px;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery img { border-radius: 12px; scroll-snap-align: start; aspect-ratio: 3 / 4; object-fit: cover; }
+  .gallery.wide { grid-auto-columns: 82%; }
+  .gallery.wide img { aspect-ratio: 4 / 3; }
+  .swipe { margin: 6px 0 12px; font-size: 12px; color: var(--muted); text-align: right; }
+  .info { margin: 14px 0; padding: 0; list-style: none; font-size: 14px; }
+  .info li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .info li span:first-child { flex: 0 0 64px; color: var(--muted); }
+  .shop-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .shop-actions .btn { font-size: 14px; min-height: 46px; }
+  .shop-actions .btn:first-child { grid-column: 1 / -1; }
+
+  /* 강습 */
+  .lesson-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 18px; }
+  .lesson-photos img { border-radius: 10px; }
+  .level { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .level div { padding: 16px 14px; border-radius: 14px; background: var(--ice); }
+  .level .tag { font-size: 13px; font-weight: 800; color: var(--sky); }
+  .level .won { display: block; margin: 4px 0; font-family: var(--num); font-size: 24px; color: var(--navy); }
+  .level .won small { font-family: inherit; font-size: 14px; }
+  .level p { margin: 0; font-size: 13px; color: var(--muted); }
+  .team th { width: 26%; }
+  .team td { font-size: 13px; }
+
+  footer { margin-top: 40px; padding: 26px 22px; background: var(--ice); font-size: 13px; color: var(--muted); }
+  footer p { margin: 4px 0; }
+  footer strong { color: var(--text); }
+
+  /* 휴대폰 하단 예약 막대 */
+  .bottom-bar {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 100%; max-width: 560px; z-index: 10;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+    padding: 10px 16px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-photos">
+      <img src="img/sky-6.jpg" alt="스카이스키샵 스키복">
+      <img src="img/national-8.jpg" alt="국가대표스키샵 스키복">
+    </div>
+    <div class="hero-body">
+      <span class="collab">요미맘 × 스카이 × 국가대표</span>
+      <h1>무주스키장 렌탈<br>요미맘 특별가</h1>
+      <div class="hero-price">
+        <span class="label">풀세트</span>
+        <span class="value">45,000<small>원</small></span>
+      </div>
+      <p class="hero-sub">스키·보드 장비, 스키복, 헬멧, 고글까지 한 번에</p>
+      <ul class="chips">
+        <li>주중·주말 같은 가격</li>
+        <li>리프트권 정상가 27% 할인</li>
+        <li>두 매장 같은 특별가</li>
+      </ul>
+      <div class="cta-pair">
+        <a class="btn btn-sky" data-reserve="sky" href="#how">스카이 예약하기</a>
+        <a class="btn btn-national" data-reserve="national" href="#how">국가대표 예약하기</a>
+      </div>
+      <p class="hero-note">예약 버튼을 누르면 요청사항에 요미맘 문구가 미리 들어가요.</p>
+    </div>
+  </header>
+
+  <section id="price">
+    <div class="eyebrow">01</div>
+    <h2>요미맘 팔로워 전용<br>렌탈 특별가</h2>
+    <p class="lead">스카이스키샵과 국가대표스키샵 두 곳 모두 같은 가격이에요. 주말에도 추가금이 없어요.</p>
+    <ul class="price-list">
+      <li><span class="item">스키·보드 장비</span><span class="won">15,000<small>원</small></span></li>
+      <li><span class="item">스키복·보드복</span><span class="won">20,000<small>원</small></span></li>
+      <li><span class="item">헬멧</span><span class="won">5,000<small>원</small></span></li>
+      <li><span class="item">고글</span><span class="won">5,000<small>원</small></span></li>
+      <li class="set"><span class="item">풀세트<small>장비 + 의류 + 헬멧 + 고글</small></span><span class="won">45,000<small>원</small></span></li>
+    </ul>
+    <div class="box">
+      <strong>헬멧은 꼭 챙기세요.</strong> 덕유산리조트는 12월 4일부터 리프트를 탈 때와 슬로프 모든 구간에서 헬멧을 쓰도록 했어요. 헬멧이 없으면 리프트 탑승이나 슬로프 이용이 제한될 수 있어요.
+    </div>
+  </section>
+
+  <section id="lift">
+    <div class="eyebrow">02</div>
+    <h2>렌탈 고객은<br>리프트권도 할인돼요</h2>
+    <div class="lift-badge"><span class="num">27%</span><span>정상가에서 할인</span></div>
+    <table class="lift">
+      <thead><tr><th>시간권</th><th>대인</th><th>소인</th></tr></thead>
+      <tbody>
+        <tr><th>주중 3시간</th><td><s>63,000</s><b>46,000</b></td><td><s>50,000</s><b>37,000</b></td></tr>
+        <tr><th>주중 4시간</th><td><s>73,000</s><b>53,000</b></td><td><s>58,000</s><b>42,000</b></td></tr>
+        <tr><th>주중 6시간</th><td><s>83,000</s><b>61,000</b></td><td><s>66,000</s><b>48,000</b></td></tr>
+        <tr><th>주말·공휴일 3시간</th><td><s>77,000</s><b>56,000</b></td><td><s>61,000</s><b>45,000</b></td></tr>
+        <tr><th>주말·공휴일 4시간</th><td><s>87,000</s><b>64,000</b></td><td><s>69,000</s><b>50,000</b></td></tr>
+        <tr><th>주말·공휴일 6시간</th><td><s>97,000</s><b>71,000</b></td><td><s>77,000</s><b>56,000</b></td></tr>
+      </tbody>
+    </table>
+    <ul class="notes">
+      <li>27% 할인은 <b>슬로프가 4면 이상 열려 있을 때</b> 적용돼요. 그보다 적게 열리는 기간에는 리조트가 정한 금액으로 판매해요.</li>
+      <li>처음 게이트를 지날 때부터 이용 시간이 차감돼요.</li>
+      <li>정설시간 <b>16:00~18:00</b>과 겹치는 시간은 차감되지 않아요.</li>
+      <li>티켓 보증금 1,000원이 붙고, 보증금 환급기에서 돌려받아요.</li>
+      <li>리프트권은 매장에서 카드로 결제할 수 있어요.</li>
+    </ul>
+  </section>
+
+  <section id="how">
+    <div class="eyebrow">03</div>
+    <h2>특별가 받는 방법</h2>
+    <ol class="steps">
+      <li><strong>매장 고르기</strong><p>아래 매장 비교와 사진을 보고 스카이스키샵과 국가대표스키샵 중 한 곳을 골라 주세요.</p></li>
+      <li><strong>예약 버튼 누르기</strong><p>고른 매장의 예약 화면이 열리고, 요청사항 칸에 요미맘 문구가 미리 들어가요.</p></li>
+      <li><strong>날짜·인원·연락처 넣고 예약</strong><p>요청사항의 요미맘 문구를 지우지 말고 예약을 마쳐 주세요. 이 문구가 있어야 특별가가 적용돼요.</p></li>
+    </ol>
+    <div class="code-box">
+      <div class="code" id="code">스카이X요미맘X국가대표</div>
+      <p>요청사항에 문구가 없으면 복사해서 붙여 넣어 주세요.</p>
+      <button class="btn btn-line" type="button" id="copyCode">문구 복사하기</button>
+    </div>
+    <div class="cta-pair" style="margin-top:12px">
+      <a class="btn btn-sky" data-reserve="sky" href="#how">스카이 예약하기</a>
+      <a class="btn btn-national" data-reserve="national" href="#how">국가대표 예약하기</a>
+    </div>
+  </section>
+
+  <section id="shops">
+    <div class="eyebrow">04</div>
+    <h2>스카이 vs 국가대표<br>어디로 갈까요?</h2>
+    <p class="lead">두 매장 모두 해마다 스키복을 새로 들이고 요미맘 특별가도 같아요. 의류 디자인과 위치, 주차를 비교해 마음에 드는 곳을 골라 주세요.</p>
+    <table class="compare">
+      <thead><tr><th></th><th class="sky">스카이</th><th class="national">국가대표</th></tr></thead>
+      <tbody>
+        <tr><th>장비</th><td>26/27 시즌 교체</td><td>25/26 시즌 교체</td></tr>
+        <tr><th>의류</th><td>매년 전량 교체</td><td>매년 전량 교체</td></tr>
+        <tr><th>헬멧·고글</th><td>매년 교체</td><td>매년 교체</td></tr>
+        <tr><th>위치</th><td>무주리조트 삼거리에서 300m</td><td>무주리조트 삼거리 입구</td></tr>
+        <tr><th>주차장</th><td>넓음</td><td>보통</td></tr>
+      </tbody>
+    </table>
+
+    <div class="shop" id="sky">
+      <div class="shop-head"><span class="dot" style="background:var(--sky)"></span><h3>스카이스키샵</h3></div>
+      <p class="desc">해마다 트렌드에 맞춘 스키복을 준비해서 언제 와도 빌린 옷 같지 않은 느낌을 살렸어요. 색상과 사이즈를 직접 골라 입어 볼 수 있어요.</p>
+      <div class="gallery">
+        <img src="img/sky-1.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-2.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-3.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-4.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-5.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-6.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-7.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+        <img src="img/sky-8.jpg" alt="스카이스키샵 스키복 착용" loading="lazy">
+      </div>
+      <p class="swipe">옆으로 넘겨 보세요 →</p>
+      <div class="gallery wide">
+        <img src="img/sky-store-1.jpg" alt="스카이스키샵 매장" loading="lazy">
+        <img src="img/sky-store-2.jpg" alt="스카이스키샵 의류 진열" loading="lazy">
+        <img src="img/sky-store-3.jpg" alt="스카이스키샵 매장" loading="lazy">
+      </div>
+      <ul class="info">
+        <li><span>주소</span><span>전북특별자치도 무주군 설천면 구천동로 1063</span></li>
+        <li><span>전화</span><span><a href="tel:010-8447-3246">010-8447-3246</a></span></li>
+      </ul>
+      <div class="shop-actions">
+        <a class="btn btn-sky" data-reserve="sky" href="#how">스카이 예약하기</a>
+        <a class="btn btn-line" href="http://pf.kakao.com/_EbBkT/chat" target="_blank" rel="noopener">카톡 상담</a>
+        <a class="btn btn-line" href="tel:010-8447-3246">전화</a>
+        <a class="btn btn-line" href="https://map.naver.com/p/entry/place/11590790" target="_blank" rel="noopener">길찾기</a>
+      </div>
+    </div>
+
+    <div class="shop" id="national">
+      <div class="shop-head"><span class="dot" style="background:var(--national)"></span><h3>국가대표스키샵</h3></div>
+      <p class="desc">무주리조트 입구에서 처음 만나는 스키샵이에요. 체형과 실력에 맞춰 장비를 꼼꼼하게 피팅하고, 의류는 매일 세탁하고 건조해요.</p>
+      <div class="gallery">
+        <img src="img/national-1.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-2.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-3.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-4.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-5.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-6.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-7.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+        <img src="img/national-8.jpg" alt="국가대표스키샵 스키복 착용" loading="lazy">
+      </div>
+      <p class="swipe">옆으로 넘겨 보세요 →</p>
+      <div class="gallery wide">
+        <img src="img/national-store-1.jpg" alt="국가대표스키샵 매장" loading="lazy">
+        <img src="img/national-store-2.jpg" alt="국가대표스키샵 의류 진열" loading="lazy">
+        <img src="img/national-store-3.jpg" alt="국가대표스키샵 매장" loading="lazy">
+      </div>
+      <ul class="info">
+        <li><span>주소</span><span>전북특별자치도 무주군 설천면 구천동로 1101 1층</span></li>
+        <li><span>전화</span><span><a href="tel:063-322-6655">063-322-6655</a></span></li>
+        <li><span>영업</span><span>08:00~24:00 연중무휴</span></li>
+      </ul>
+      <div class="shop-actions">
+        <a class="btn btn-national" data-reserve="national" href="#how">국가대표 예약하기</a>
+        <a class="btn btn-line" href="http://pf.kakao.com/_cyxdZV/chat" target="_blank" rel="noopener">카톡 상담</a>
+        <a class="btn btn-line" href="tel:063-322-6655">전화</a>
+        <a class="btn btn-line" href="https://map.naver.com/p/search/%EB%AC%B4%EC%A3%BC%EA%B5%AD%EA%B0%80%EB%8C%80%ED%91%9C%EC%8A%A4%ED%82%A4%EC%83%B5" target="_blank" rel="noopener">길찾기</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="lesson">
+    <div class="eyebrow">05</div>
+    <h2>처음이라면<br>SB아카데미 강습도 함께</h2>
+    <p class="lead">스키와 보드를 처음 타거나 실력을 더 키우고 싶다면 SB아카데미 강습을 함께 예약하세요. 강사의 프로필, 경력, 평점과 후기를 보고 원하는 강사를 직접 골라요.</p>
+    <div class="lesson-photos">
+      <img src="img/lesson-1.jpg" alt="SB아카데미 강사 선택" loading="lazy">
+      <img src="img/lesson-2.jpg" alt="SB아카데미 스키와 보드 강습" loading="lazy">
+      <img src="img/lesson-3.jpg" alt="SB아카데미 일행 단독 강습" loading="lazy">
+    </div>
+    <div class="level">
+      <div><span class="tag">레벨1 강사</span><span class="won">170,000<small>원</small></span><p>처음 배우는 분. 장비 착용부터 멈추기와 회전까지, 최대 5명</p></div>
+      <div><span class="tag">레벨2 강사</span><span class="won">220,000<small>원</small></span><p>자세 교정과 실력 향상. 턴 완성도와 속도 조절까지, 최대 3명</p></div>
+    </div>
+    <ul class="notes">
+      <li>3시간 강습이고, 강사 1명이 우리 일행만 맡는 <b>팀 요금</b>이에요. 주중과 주말 가격이 같아요.</li>
+      <li>시간대는 오전 09:00~12:00, 오후 13:00~16:00, 야간 18:00~21:00이에요.</li>
+      <li>강습료는 렌탈료, 리프트권과 따로 계산해요.</li>
+      <li>이용일 3일 전까지 전액 환불되고, 2일 전부터 당일까지는 환불되지 않아요.</li>
+    </ul>
+    <h3>몇 명이 함께 받으면 좋을까요?</h3>
+    <table class="team">
+      <thead><tr><th></th><th>강사 1명 : 1~3명</th><th>강사 1명 : 4~5명</th></tr></thead>
+      <tbody>
+        <tr><th>지도</th><td>한 사람씩 세밀한 피드백</td><td>체험 위주</td></tr>
+        <tr><th>안전</th><td>강사 시야 안에서 전원 관리</td><td>이동·대기 인원이 많아 순간 대응에 한계</td></tr>
+        <tr><th>추천</th><td>초보, 어린이, 실력 향상</td><td>친구·가족 단체 체험, 1인 비용을 줄이고 싶을 때</td></tr>
+      </tbody>
+    </table>
+    <a class="btn btn-dark" style="margin-top:18px" href="https://sbski.co.kr/" target="_blank" rel="noopener">SB아카데미에서 강사 고르기</a>
+  </section>
+
+  <footer>
+    <p><strong>스카이스키샵</strong> 전북특별자치도 무주군 설천면 구천동로 1063 · 010-8447-3246</p>
+    <p><strong>국가대표스키샵</strong> 전북특별자치도 무주군 설천면 구천동로 1101 1층 · 063-322-6655</p>
+    <p><strong>SB아카데미</strong> sbski.co.kr · 010-3600-1196</p>
+  </footer>
+</div>
+
+<nav class="bottom-bar" aria-label="예약">
+  <a class="btn btn-sky" data-reserve="sky" href="#how">스카이 예약</a>
+  <a class="btn btn-national" data-reserve="national" href="#how">국가대표 예약</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // 예약 화면 주소. 예약 페이지가 바뀌면 이 두 줄만 고친다.
+  // store 값(sky, national)과 요청사항 문구를 주소에 붙여 보내면 예약 화면이 미리 채운다.
+  const RESERVE_URL = "https://akico99.github.io/mujuskishop/";
+  const STORE_PARAM = "shop";
+  const MEMO = document.getElementById("code").textContent.trim();
+
+  document.querySelectorAll("[data-reserve]").forEach((link) => {
+    const params = new URLSearchParams({ [STORE_PARAM]: link.dataset.reserve, memo: MEMO });
+    link.href = RESERVE_URL + "?" + params.toString();
+    link.target = "_blank";
+    link.rel = "noopener";
+  });
+
+  const toast = document.getElementById("toast");
+  document.getElementById("copyCode").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(MEMO);
+      toast.textContent = "문구를 복사했어요";
+    } catch {
+      toast.textContent = "문구를 길게 눌러 복사해 주세요";
+    }
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1800);
+  });
+</script>
+</body>
+</html>
+
+
