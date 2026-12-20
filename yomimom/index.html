@@ -172,10 +172,12 @@
   .lift-row .name { font-size: 15px; font-weight: 500; }
   .lift-row .name small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
   .lift-row .who { display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
-  .lesson { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .lesson select { min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .lesson .del { border: 0; background: none; color: #b24; font-size: 14px; cursor: pointer; }
-  .add-lesson { margin-top: 10px; width: 100%; min-height: 44px; border: 1px dashed var(--blue); border-radius: 10px; background: #fff; color: var(--blue); font-weight: 500; cursor: pointer; }
+  .lesson-guide { padding: 16px 18px; border-radius: 12px; background: #fff5ef; border: 1px solid #fbd3bd; font-size: 15px; color: #444; }
+  .lesson-guide strong { display: block; margin-bottom: 6px; font-size: 16px; color: var(--navy); }
+  .lesson-guide p { margin: 4px 0; }
+  .lesson-guide b { color: var(--orange); }
+  .lesson-guide a { color: var(--blue); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .lesson-cta { display: grid; gap: 8px; margin-top: 16px; }
   .agree { display: flex; gap: 8px; align-items: flex-start; margin: 18px 0 0; font-size: 14px; color: #444; }
   .agree input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
   .sum { margin-top: 20px; padding: 16px 18px; border-radius: 12px; background: #f7f9fc; border: 1px solid var(--line); }
@@ -438,9 +440,11 @@
       <div class="lift-row"><span class="name">6시간권<small data-price="6h"></small></span><span class="who">대인<span class="stepper" data-key="lift_6h_adult"></span></span><span class="who">소인<span class="stepper" data-key="lift_6h_child"></span></span></div>
       <div class="lift-row"><span class="name">리프트권 필요 없음<small>렌탈만 이용하는 인원</small></span><span class="who">대인<span class="stepper" data-key="nolift_adult"></span></span><span class="who">소인<span class="stepper" data-key="nolift_child"></span></span></div>
 
-      <h3>강습 <small>선택 · 3시간 팀당 170,000원부터</small></h3>
-      <div id="lessons"></div>
-      <button type="button" class="add-lesson" id="addLesson">+ 강습 팀 추가</button>
+      <h3>강습</h3>
+      <div class="lesson-guide">
+        <p>강습은 SB아카데미에서 직접 예약해 주세요. 예약할 때 <b>요미맘X국가대표X스카이</b> 문구를 넣거나, 전화로 <b>요미맘 보고 연락했다</b>고 말씀해 주세요.</p>
+        <p><a href="#lesson">강습 안내 보기</a></p>
+      </div>
 
       <h3>요청사항</h3>
       <label class="field"><textarea name="memo" maxlength="500" placeholder="키와 발 사이즈, 장비 종류 등 미리 알려 주실 내용"></textarea></label>
@@ -449,7 +453,7 @@
         <div><span>렌탈 특별가</span><span id="sumRental">0원</span></div>
         <div><span>리프트권 (27% 할인가)</span><span id="sumLift">0원</span></div>
         <div class="total"><span>예상 합계</span><b id="sumTotal">0원</b></div>
-        <p>강습료는 따로 계산해요. 리프트권 금액은 슬로프 운영 상황에 따라 달라질 수 있어요.</p>
+        <p>강습료는 포함되지 않아요. 리프트권 금액은 슬로프 운영 상황에 따라 달라질 수 있어요.</p>
       </div>
 
       <label class="agree"><input type="checkbox" name="agree"> <span>예약 확인과 안내를 위해 이름과 휴대폰 번호를 수집·이용하는 데 동의합니다.</span></label>
@@ -496,7 +500,15 @@
         <tr><th>추천</th><td>초보, 어린이, 실력 향상</td><td>친구·가족 단체 체험</td></tr>
       </tbody>
     </table>
-    <a class="pill pill-orange" style="margin-top:22px" href="https://sbski.co.kr/" target="_blank" rel="noopener">SB아카데미 강사 보러 가기 →</a>
+    <div class="lesson-guide" style="margin-top:24px">
+      <strong>강습은 SB아카데미에서 직접 예약해 주세요</strong>
+      <p>사이트에서 예약할 때 요청사항에 <b>요미맘X국가대표X스카이</b> 문구를 넣어 주세요.</p>
+      <p>전화로 예약할 때는 꼭 <b>"요미맘 보고 연락했어요"</b>라고 말씀해 주세요.</p>
+    </div>
+    <div class="lesson-cta">
+      <a class="pill pill-orange" href="https://sbski.co.kr/" target="_blank" rel="noopener">SB아카데미에서 강습 예약하기 →</a>
+      <a class="box-btn" href="tel:010-3600-1196">SB아카데미 전화 010-3600-1196</a>
+    </div>
   </section>
 
   <footer>
@@ -527,9 +539,6 @@
     national: { name: "국가대표스키샵", tel: "063-322-6655", kakao: "http://pf.kakao.com/_cyxdZV/chat", map: "https://map.naver.com/p/search/%EB%AC%B4%EC%A3%BC%EA%B5%AD%EA%B0%80%EB%8C%80%ED%91%9C%EC%8A%A4%ED%82%A4%EC%83%B5",
                 message: "매장 예약 목록에 등록됐어요. 방문하실 때 예약자 성함을 말씀해 주세요." },
   };
-  const SLOTS = [["am", "오전"], ["pm", "오후"], ["night", "야간"]];
-  const SPORTS = [["ski", "스키"], ["board", "보드"]];
-
   const form = document.getElementById("form");
   const counts = {};
   const won = (n) => n.toLocaleString("ko-KR") + "원";
@@ -551,21 +560,6 @@
   timeSelect.innerHTML = '<option value="">시간 미정</option>' +
     Array.from({ length: 18 }, (_, i) => String(i + 6).padStart(2, "0") + ":00").map((t) => '<option>' + t + '</option>').join("");
   form.visit_date.min = todayKST();
-
-  // 강습 팀
-  const lessonsBox = document.getElementById("lessons");
-  const options = (list) => list.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join("");
-  document.getElementById("addLesson").addEventListener("click", () => {
-    if (lessonsBox.children.length >= 5) return;
-    const row = document.createElement("div");
-    row.className = "lesson";
-    row.innerHTML = '<select data-l="slot" aria-label="시간대">' + options(SLOTS) + '</select>' +
-      '<select data-l="sport" aria-label="종목">' + options(SPORTS) + '</select>' +
-      '<select data-l="people" aria-label="인원">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '">' + n + '명</option>').join("") + '</select>' +
-      '<button type="button" class="del">삭제</button>';
-    row.querySelector(".del").addEventListener("click", () => row.remove());
-    lessonsBox.appendChild(row);
-  });
 
   function dayType(date) {
     if (!date) return null;
@@ -623,11 +617,6 @@
       visit_date: form.visit_date.value,
       visit_time: form.visit_time.value,
       memo: form.memo.value.trim(),
-      lessons: [...lessonsBox.children].map((row) => ({
-        slot: row.querySelector('[data-l="slot"]').value,
-        sport: row.querySelector('[data-l="sport"]').value,
-        people: Number(row.querySelector('[data-l="people"]').value),
-      })),
     }, counts);
 
     const button = document.getElementById("submit");
