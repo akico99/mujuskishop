@@ -1,0 +1,3 @@
+# Cloudflare Pages(yomimom 폴더만 배포): 첫 화면과 기존 버전 주소를 새 버전으로 보낸다
+/            /new/  302
+/index.html  /new/  302
