@@ -446,8 +446,6 @@
         <p><a href="#lesson">강습 안내 보기</a></p>
       </div>
 
-      <h3>요청사항</h3>
-      <label class="field"><textarea name="memo" maxlength="500" placeholder="키와 발 사이즈, 장비 종류 등 미리 알려 주실 내용"></textarea></label>
 
       <div class="sum">
         <div><span>렌탈 특별가</span><span id="sumRental">0원</span></div>
@@ -616,7 +614,6 @@
       phone: form.phone.value.trim(),
       visit_date: form.visit_date.value,
       visit_time: form.visit_time.value,
-      memo: form.memo.value.trim(),
     }, counts);
 
     const button = document.getElementById("submit");
@@ -643,13 +640,15 @@
     const store = STORES[payload.store];
     const rentalNames = { rent_full: "풀세트", rent_equip: "장비", rent_cloth: "의류", rent_helmet_goggle: "헬멧+고글" };
     const rental = Object.keys(rentalNames).filter((k) => payload[k]).map((k) => rentalNames[k] + " " + payload[k] + "명").join(", ");
+    // 렌탈은 예약사이트에 저장하지 않고 매장에서 결제한다. 완료 화면에는 이 페이지에서 고른 내용으로 보여 준다.
+    const rentalTotal = Object.keys(RENTAL).reduce((sum, key) => sum + payload[key] * RENTAL[key], 0);
     const rows = [
       ["매장", store.name],
       ["예약자", data.name],
       ["이용일", data.visit_date + " " + (data.visit_time || "시간 미정")],
-      ["렌탈", rental + " · " + won(data.rental_total)],
+      ["렌탈", rental + " · " + won(rentalTotal)],
       ["리프트권", won(data.lift_total)],
-      ["예상 합계", won(data.total_price)],
+      ["예상 합계", won(rentalTotal + data.lift_total)],
     ];
     const dl = document.getElementById("doneList");
     dl.innerHTML = "";
@@ -679,5 +678,6 @@
 </script>
 </body>
 </html>
+
 
 
