@@ -269,7 +269,7 @@
             <div class="step">
               <div class="left">
                 <div class="name">장비렌탈</div>
-                <div class="hint" id="equipmentHint">15,000원 / 1인</div>
+                <div class="hint" id="equipmentHint">20,000원 / 1인</div>
               </div>
               <div class="ctrl">
                 <button class="btn mini" data-step="q_equipment" data-delta="-1">−</button>
@@ -301,7 +301,7 @@
             <div class="step">
               <div class="left">
                 <div class="name" id="clothHighLabel">고급의류</div>
-                <div class="hint" id="clothHighHint">15,000원 / 1인</div>
+                <div class="hint" id="clothHighHint">20,000원 / 1인</div>
               </div>
               <div class="ctrl">
                 <button class="btn mini" data-step="q_clothHigh" data-delta="-1">−</button>
@@ -315,7 +315,7 @@
             <div class="step">
               <div class="left">
                 <div class="name">프리미엄의류</div>
-                <div class="hint" id="clothPremiumHint">20,000원 / 1인</div>
+                <div class="hint" id="clothPremiumHint">25,000원 / 1인</div>
               </div>
               <div class="ctrl">
                 <button class="btn mini" data-step="q_clothPremium" data-delta="-1">−</button>
@@ -351,7 +351,7 @@
               <div class="step">
                 <div class="left">
                   <div class="name" id="helmetLabel">헬멧 또는 고글</div>
-                  <div class="hint">10,000원 / 1인</div>
+                  <div class="hint" id="helmetHint">10,000원 / 1인</div>
                 </div>
                 <div class="ctrl">
                   <button class="btn mini" data-step="q_helmet" data-delta="-1">−</button>
@@ -732,7 +732,7 @@ function formatWon(n) {
     // -------------------------
     const PRICES = {
         common: {
-            equipment: 15000,
+            equipment: 20000,   // 2026-12-21부터 네 매장 모두 20,000원
             skiate: 20000,
             pad: 5000,
             helmet: 10000,
@@ -754,8 +754,8 @@ function formatWon(n) {
         shops: {
             choice: { // 초이스
             clothTypeLabel: "고급의류",
-            clothHigh: { weekday: 15000, weekend: 15000 },
-            clothPremium: { weekday: 20000, weekend: 20000 },
+            clothHigh: { weekday: 20000, weekend: 20000 },
+            clothPremium: { weekday: 25000, weekend: 25000 },
             },
             sky: { // 스카이
             clothTypeLabel: "신상의류",
@@ -1096,7 +1096,7 @@ if (isQuote) {
       const dayType = dateInfo ? dateInfo.dayType : "weekday"; // 날짜 없으면 임시 주중 기준
       const shop = document.querySelector('input[name="shop"]:checked')?.value || "choice";
       const S = PRICES.shops[shop];
-      const equipmentUnit = (shop === "sky" || shop === "national") ? 20000 : PRICES.common.equipment;
+      const equipmentUnit = PRICES.common.equipment;
       const C = PRICES.common;
 
       // 렌탈/옵션
@@ -1202,7 +1202,8 @@ if (isQuote) {
       addLine(S.clothTypeLabel, S.clothHigh[dayType], clothHigh);
       addLine("프리미엄의류", S.clothPremium[dayType], clothPremium);
       addLine("보호대", C.pad, pad);
-      addLine(isChoicePriced(shop) ? "헬멧 + 고글" : "헬멧 또는 고글", C.helmet, helmet);
+      // 초이스·놀러와는 이 한 줄이 헬멧+고글 세트(15,000원), 스카이·국대는 헬멧 또는 고글 하나(10,000원)
+      addLine(isChoicePriced(shop) ? "헬멧 + 고글" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
       if (!isChoicePriced(shop)) addLine("헬멧+고글", C.helmetSet, helmetSet);
     const lessonTeams = readCount("q_lessonTeam");
     if (lessonTeams > 0) {
@@ -1504,7 +1505,7 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       const dayLabel = dayType === "weekend" ? "주말" : "주중";
 
       const priceRef = [];
-      const equipmentUnit = (shop === "sky" || shop === "national") ? 20000 : PRICES.common.equipment;
+      const equipmentUnit = PRICES.common.equipment;
       priceRef.push( `장비 ${equipmentUnit.toLocaleString()} / 스키에이트 ${PRICES.common.skiate.toLocaleString()}` );
       priceRef.push(
       `${S.clothTypeLabel} (${dayLabel}) ${S.clothHigh[dayType].toLocaleString()} / ` +
@@ -1512,7 +1513,7 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       );
       if (isChoicePriced(shop)) priceRef.push(`보호대 5,000 / 장갑 5,000`);
       else priceRef.push(`보호대 5,000`);
-      priceRef.push(`헬멧or고글 10,000 / 헬멧+고글 15,000`);
+      priceRef.push(isChoicePriced(shop) ? `헬멧+고글 15,000` : `헬멧or고글 10,000 / 헬멧+고글 15,000`);
       priceRef.push("");
       priceRef.push(`<주중>`);
       priceRef.push(`[3시간권] 대인 46,000 / 소인 37,000`);
@@ -2102,11 +2103,10 @@ updateReserveOutput();
     if (highHint) highHint.textContent = `${S.clothHigh[dayType].toLocaleString()}원 / 1인`;
     if (premiumHint) premiumHint.textContent = `${S.clothPremium[dayType].toLocaleString()}원 / 1인`;
 
-    // 장비 가격 힌트 (스카이/국대 20,000)
+    // 장비 가격 힌트 (네 매장 모두 20,000)
     const equipmentHint = document.getElementById("equipmentHint");
     if (equipmentHint) {
-        const equipmentPrice = (shop === "sky" || shop === "national") ? 20000 : 15000;
-        equipmentHint.textContent = `${equipmentPrice.toLocaleString()}원 / 1인`;
+        equipmentHint.textContent = `${PRICES.common.equipment.toLocaleString()}원 / 1인`;
     }
 
     }
@@ -2119,15 +2119,18 @@ updateReserveOutput();
         row.style.display = "none";
         setCount("q_gloves", 0);
 
-        // 초이스: 10,000원 항목이 "헬멧 + 고글"(고글 포함), 15,000원 세트는 숨김
+        // 초이스·놀러와: 첫 항목이 "헬멧 + 고글" 세트(15,000원)이고 아래 세트 줄은 숨김
         const helmetLabel = document.getElementById("helmetLabel");
+        const helmetHint = document.getElementById("helmetHint");
         const helmetSetRow = document.getElementById("helmetSetRow");
         if (isChoicePriced(shop)) {
             if (helmetLabel) helmetLabel.textContent = "헬멧 + 고글";
+            if (helmetHint) helmetHint.textContent = PRICES.common.helmetSet.toLocaleString() + "원 / 1인";
             if (helmetSetRow) helmetSetRow.style.display = "none";
             setCount("q_helmetSet", 0);
         } else {
             if (helmetLabel) helmetLabel.textContent = "헬멧 또는 고글";
+            if (helmetHint) helmetHint.textContent = PRICES.common.helmet.toLocaleString() + "원 / 1인";
             if (helmetSetRow) helmetSetRow.style.display = "";
         }
     }
