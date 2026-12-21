@@ -351,7 +351,7 @@
               <div class="step">
                 <div class="left">
                   <div class="name" id="helmetLabel">헬멧 또는 고글</div>
-                  <div class="hint" id="helmetHint">10,000원 / 1인</div>
+                  <div class="hint" id="helmetHint">15,000원 / 1인</div>
                 </div>
                 <div class="ctrl">
                   <button class="btn mini" data-step="q_helmet" data-delta="-1">−</button>
@@ -527,6 +527,16 @@
           <button class="btn primary" id="btnCopyQuote">견적 복사</button>
           <button class="btn" id="btnQuoteToReserve">예약하기로 이어서 작성</button>
           <button class="btn danger" id="btnResetQuote">초기화</button>
+        </div>
+
+        <div style="height:14px"></div>
+        <div class="field">
+          <label>견적 문자 보내기 (선택한 매장 번호로 발송)</label>
+          <div class="row">
+            <input type="tel" id="q_smsPhone" placeholder="손님 휴대폰 010-0000-0000" style="flex:1; min-width:180px;" />
+            <button class="btn primary" type="button" id="btnSmsQuote">견적 문자 보내기</button>
+          </div>
+          <div class="note" id="q_smsNote"></div>
         </div>
 
         <div style="height:10px"></div>
@@ -719,6 +729,7 @@
 
   <!-- [객실 기능 보관] 리조트 객실 요금표. 객실 견적을 다시 쓸 때 살린다 -->
   <!-- <script src="room-prices.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script>
 
 // 금액 포맷 (원)
@@ -735,7 +746,7 @@ function formatWon(n) {
             equipment: 20000,   // 2026-12-21부터 네 매장 모두 20,000원
             skiate: 20000,
             pad: 5000,
-            helmet: 10000,
+            helmet: 15000,      // 헬멧 또는 고글 하나 (스카이·국대, 2026-12-21부터 15,000원)
             helmetSet: 15000,
             gloves: 5000,
             lift: {
@@ -1202,7 +1213,7 @@ if (isQuote) {
       addLine(S.clothTypeLabel, S.clothHigh[dayType], clothHigh);
       addLine("프리미엄의류", S.clothPremium[dayType], clothPremium);
       addLine("보호대", C.pad, pad);
-      // 초이스·놀러와는 이 한 줄이 헬멧+고글 세트(15,000원), 스카이·국대는 헬멧 또는 고글 하나(10,000원)
+      // 초이스·놀러와는 이 한 줄이 헬멧+고글 세트, 스카이·국대는 헬멧 또는 고글 하나 (둘 다 15,000원)
       addLine(isChoicePriced(shop) ? "헬멧 + 고글" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
       if (!isChoicePriced(shop)) addLine("헬멧+고글", C.helmetSet, helmetSet);
     const lessonTeams = readCount("q_lessonTeam");
@@ -1513,7 +1524,8 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       );
       if (isChoicePriced(shop)) priceRef.push(`보호대 5,000 / 장갑 5,000`);
       else priceRef.push(`보호대 5,000`);
-      priceRef.push(isChoicePriced(shop) ? `헬멧+고글 15,000` : `헬멧or고글 10,000 / 헬멧+고글 15,000`);
+      priceRef.push(isChoicePriced(shop) ? `헬멧+고글 ${PRICES.common.helmetSet.toLocaleString()}`
+        : `헬멧or고글 ${PRICES.common.helmet.toLocaleString()} / 헬멧+고글 ${PRICES.common.helmetSet.toLocaleString()}`);
       priceRef.push("");
       priceRef.push(`<주중>`);
       priceRef.push(`[3시간권] 대인 46,000 / 소인 37,000`);
@@ -1593,6 +1605,8 @@ $("q_breakdown").textContent = lines.join("\n").trim();
 
       
         $("q_warn").textContent = "";
+        $("q_smsPhone").value = "";
+        $("q_smsNote").textContent = "";
         syncDayTypePill();
         updateQuote();
         
@@ -1604,6 +1618,76 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       const text = $("q_breakdown").textContent;
       await navigator.clipboard.writeText(text);
       toast("견적 복사 완료");
+    });
+
+    // -------------------------
+    // 견적 문자 보내기: 손님 휴대폰으로 견적 상세내역을 그 매장 번호로 보낸다.
+    // 예약사이트(같은 주소 akico99.github.io)에 로그인한 직원 계정으로 보내고, 실제 발송은 예약사이트 서버(send_quote_sms)가 한다.
+    // -------------------------
+    const SB_URL = "https://ffreclgubmxdznubedam.supabase.co";
+    const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcmVjbGd1Ym14ZHpudWJlZGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NDI2OTIsImV4cCI6MjA5NDMxODY5Mn0.PLb2oy5u5qd7lqFOlbr4UJDIk2okxy3OJZkE1sW6FLY";
+    const RESERVE_SITE = "https://akico99.github.io/muju-reservation/";
+    const NOLLEOWA_SENDER = "01096163421";
+    const SMS_STATUS = { sent: "발송 완료", failed: "발송 실패", skipped: "보내지 않음" };
+    let sbClient = null;
+    function sb() {
+      if (!sbClient) sbClient = supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true } });
+      return sbClient;
+    }
+    function smsBytes(text) {
+      let n = 0;
+      for (const ch of text) n += ch.charCodeAt(0) <= 0x7f ? 1 : 2;
+      return n;
+    }
+    function phoneText(d) { return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3"); }
+
+    $("btnSmsQuote").addEventListener("click", async () => {
+      const note = $("q_smsNote");
+      updateQuote();
+      const text = $("q_breakdown").textContent.trim();
+      const phone = ($("q_smsPhone").value || "").replace(/\D/g, "");
+      const shop = document.querySelector('input[name="shop"]:checked')?.value || "choice";
+      if (!text || text === "(선택된 항목이 없습니다)") return toast("견적 항목을 먼저 넣어 주세요");
+      if (!/^01[016789]\d{7,8}$/.test(phone)) { $("q_smsPhone").focus(); return toast("휴대폰 번호를 확인해 주세요"); }
+
+      const session = (await sb().auth.getSession()).data.session;
+      if (!session) {
+        if (await askYesNo("예약사이트에 로그인한 상태에서만 문자를 보낼 수 있습니다. 예약사이트를 새 탭에서 열까요?\n로그인한 뒤 이 화면에서 다시 누르면 됩니다.")) window.open(RESERVE_SITE, "_blank", "noopener");
+        return;
+      }
+      const st = await sb().from("stores").select("name, sms_sender").eq("code", shop).single();
+      if (st.error) return toast("매장 정보를 불러오지 못했습니다");
+      const sender = shop === "nolleowa" ? NOLLEOWA_SENDER : (st.data.sms_sender || "");
+      if (!sender) {
+        note.textContent = st.data.name + " 매장은 문자 발신번호가 아직 등록되지 않아 보낼 수 없습니다.";
+        return;
+      }
+      const lms = smsBytes(text) > 90;
+      const ok = await askYesNo(st.data.name + " 번호(" + phoneText(sender) + ")로 " + phoneText(phone) + "에 견적 문자를 보냅니다.\n" +
+        (lms ? "장문(LMS) · 약 45원" : "단문(SMS) · 약 18원") + "\n보낼까요?");
+      if (!ok) return;
+
+      const btn = $("btnSmsQuote");
+      btn.disabled = true;
+      note.textContent = "보내는 중...";
+      const res = await sb().rpc("send_quote_sms", { p_store: shop, p_phone: phone, p_text: text });
+      if (res.error) {
+        btn.disabled = false;
+        note.textContent = "보내지 못했습니다: " + res.error.message;
+        return;
+      }
+      // 발송 결과를 최대 20초 동안 확인
+      let status = "pending", error = "";
+      for (let i = 0; i < 10 && !SMS_STATUS[status]; i++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        const m = await sb().from("staff_messages").select("status, error").eq("id", res.data.id).single();
+        if (!m.error) { status = m.data.status; error = m.data.error || ""; }
+      }
+      btn.disabled = false;
+      note.textContent = SMS_STATUS[status]
+        ? SMS_STATUS[status] + (error ? " (" + error + ")" : "") + " · " + phoneText(phone)
+        : "발송을 요청했습니다. 결과 확인이 늦어지고 있습니다.";
+      if (status === "sent") toast("견적 문자를 보냈습니다");
     });
 
     // -------------------------
