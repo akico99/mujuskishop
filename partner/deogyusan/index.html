@@ -207,7 +207,12 @@
   .pickup h2 em { font-style: normal; color: var(--blue); }
   .pickup p { margin: 0 0 6px; font-size: 15px; color: #444; }
   .pickup .when { display: inline-block; margin: 8px 0 18px; padding: 8px 16px; border-radius: 30px; background: #fff; color: var(--orange); font-size: 15px; font-weight: 700; }
-  .pickup .three { max-width: 420px; margin: 0 auto; grid-template-columns: 1fr 1fr; }
+  .pickup .steps { max-width: 420px; margin: 0 auto; padding: 0; list-style: none; text-align: left; border: 1px solid #cfe3f3; border-radius: 12px; background: #fff; overflow: hidden; }
+  .pickup .steps li { padding: 13px 16px; border-top: 1px solid #e3eef7; font-size: 15px; font-weight: 500; color: var(--navy); }
+  .pickup .steps li:first-child { border-top: 0; }
+  .pickup .steps b { display: inline-block; min-width: 62px; margin-right: 8px; color: var(--blue); font-size: 13px; font-weight: 700; }
+  .pickup .tels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .pickup .tels a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; }
 </style>
 
 <style>
@@ -243,14 +248,15 @@
 
   <section class="pickup" id="pickup">
     <span class="stamp">콘도 이용객 혜택</span>
-    <h2>리조트 ↔ 매장<br><em>무료 픽업</em></h2>
-    <p>리조트와 매장 사이를 무료로 태워 드려요.</p>
+    <h2>셔틀버스 타고 오면<br><em>매장까지 무료 픽업</em></h2>
     <span class="when">주말·공휴일은 픽업 불가</span>
-    <p>픽업이 필요하면 예약 후 매장으로 전화해 주세요.</p>
-    <div class="three" style="margin-top:14px">
-      <a class="box-btn" href="tel:010-8447-3246">스카이 전화</a>
-      <a class="box-btn" href="tel:063-322-6655">국가대표 전화</a>
-    </div>
+    <ol class="steps">
+      <li><b>STEP 1</b>셔틀버스 하차</li>
+      <li><b>STEP 2</b>예약한 매장으로 전화
+        <span class="tels"><a href="tel:063-322-0793">스카이 063-322-0793</a><a href="tel:063-322-6655">국가대표 063-322-6655</a></span></li>
+      <li><b>STEP 3</b>매장 도착 후 렌탈</li>
+      <li><b>STEP 4</b>스키장까지 픽업</li>
+    </ol>
   </section>
 
   <section id="new">
@@ -388,7 +394,7 @@
 
   <section class="reserve" id="reserve">
     <h2 class="title">덕유산리조트 콘도 특별가로 <em>예약하기</em></h2>
-    <p class="desc">예약하면 매장 예약 목록에 바로 등록돼요.<br>무료 픽업은 예약 후 매장으로 전화해 주세요 (주말·공휴일 불가).</p>
+    <p class="desc">예약하면 매장 예약 목록에 바로 등록돼요.<br>셔틀버스에서 내리면 예약한 매장으로 전화해 주세요. 무료로 태우러 가요 (주말·공휴일 불가).</p>
 
     <form class="form" id="form" novalidate>
       <h3>매장</h3>
@@ -468,7 +474,7 @@
   </section>
 
   <footer>
-    <p><strong>스카이스키샵</strong> 전북특별자치도 무주군 설천면 구천동로 1063 · 010-8447-3246</p>
+    <p><strong>스카이스키샵</strong> 전북특별자치도 무주군 설천면 구천동로 1063 · 063-322-0793</p>
     <p><strong>국가대표스키샵</strong> 전북특별자치도 무주군 설천면 구천동로 1101 1층 · 063-322-6655</p>
     <p><strong>SB아카데미</strong> sbski.co.kr · 010-3600-1196</p>
   </footer>
