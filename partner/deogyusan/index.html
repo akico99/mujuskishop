@@ -201,24 +201,33 @@
   .hero h1 .shops { font-size: clamp(24px, 8vw, 34px); }
   .hero h1 .yomi small { display: block; margin-top: 4px; font-size: 0.55em; font-weight: 500; }
   /* 무료 픽업 안내 */
-  .pickup { padding: 40px 22px; background: #eaf6ff; text-align: center; }
-  .pickup .stamp { display: inline-block; padding: 5px 16px; border-radius: 30px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; }
-  .pickup h2 { margin: 14px 0 8px; font-size: 30px; font-weight: 900; line-height: 1.3; letter-spacing: -1px; color: var(--navy); }
-  .pickup h2 em { font-style: normal; color: var(--blue); }
-  .pickup p { margin: 0 0 6px; font-size: 15px; color: #444; }
-  .pickup .when { display: inline-block; margin: 8px 0 18px; padding: 8px 16px; border-radius: 30px; background: #fff; color: var(--orange); font-size: 15px; font-weight: 700; }
-  .pickup .steps { max-width: 420px; margin: 0 auto; padding: 0; list-style: none; text-align: left; border: 1px solid #cfe3f3; border-radius: 12px; background: #fff; overflow: hidden; }
-  .pickup .steps li { padding: 13px 16px; border-top: 1px solid #e3eef7; font-size: 15px; font-weight: 500; color: var(--navy); }
-  .pickup .steps li:first-child { border-top: 0; }
-  .pickup .steps b { display: inline-block; min-width: 62px; margin-right: 8px; color: var(--blue); font-size: 13px; font-weight: 700; }
-  .pickup .places { max-width: 420px; margin: 14px auto 0; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid #cfe3f3; text-align: left; }
-  .pickup .places strong { display: block; margin-bottom: 8px; font-size: 16px; color: var(--navy); }
-  .pickup .places ul { margin: 0; padding: 0; list-style: none; }
-  .pickup .places li { position: relative; padding: 4px 0 4px 18px; font-size: 14px; color: #333; }
-  .pickup .places li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
-  .pickup .places p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
-  .pickup .tels { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
-  .pickup .tels a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; }
+  .pickup { padding: 48px 20px 44px; background: linear-gradient(180deg, #0064cd 0%, #0b4aa8 40%, #152357 100%); border-radius: 28px 28px 0 0; margin-top: -20px; position: relative; color: #fff; text-align: center; }
+  .pickup .stamp { display: inline-block; padding: 5px 16px; border-radius: 30px; background: var(--orange); color: #fff; font-size: 14px; font-weight: 700; }
+  .pickup h2 { margin: 16px 0 6px; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.8px; }
+  .pickup .zero { display: block; margin: 4px 0 2px; font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -2px; color: #ffd54a; }
+  .pickup .zero small { font-size: 26px; margin-left: 4px; color: #fff; font-weight: 700; }
+  .pickup .lead { margin: 10px 0 0; font-size: 15px; color: rgba(255,255,255,.8); }
+  .pickup .route { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 4px; max-width: 420px; margin: 24px auto 0; }
+  .pickup .route div { padding: 14px 4px; border-radius: 14px; background: rgba(255,255,255,.1); font-size: 13px; color: rgba(255,255,255,.85); }
+  .pickup .route div b { display: block; margin-bottom: 2px; font-size: 22px; }
+  .pickup .route div.shop { background: #fff; color: var(--navy); font-weight: 700; }
+  .pickup .route span { color: #ffd54a; font-size: 18px; font-weight: 900; }
+  .pickup .when { display: inline-flex; align-items: center; gap: 6px; margin: 20px 0 0; padding: 9px 18px; border-radius: 30px; background: #fff; color: var(--orange); font-size: 15px; font-weight: 700; }
+  .pickup .card { max-width: 420px; margin: 22px auto 0; padding: 22px 18px; border-radius: 16px; background: #fff; color: var(--text); text-align: left; }
+  .pickup .card h3 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
+  .pickup .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .pickup .steps li { position: relative; padding: 0 0 16px 46px; counter-increment: s; font-size: 16px; font-weight: 700; color: var(--navy); }
+  .pickup .steps li::before { content: counter(s); position: absolute; left: 0; top: -3px; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 15px; display: grid; place-items: center; }
+  .pickup .steps li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 32px; bottom: 2px; width: 2px; background: #d7e6f3; }
+  .pickup .steps li small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .pickup .tels { display: grid; gap: 8px; margin-top: 10px; }
+  .pickup .tels a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 40px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 700; }
+  .pickup .tels a.national { background: var(--navy); }
+  .pickup .places { margin: 6px 0 0; padding: 0; list-style: none; }
+  .pickup .places li { position: relative; padding: 6px 0 6px 22px; font-size: 15px; color: #333; }
+  .pickup .places li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 900; }
+  .pickup .places li b { color: var(--navy); }
+  .pickup .card p { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--gray); font-size: 13px; color: #444; }
 </style>
 
 <style>
@@ -253,24 +262,36 @@
 
 
   <section class="pickup" id="pickup">
-    <span class="stamp">콘도 이용객 혜택</span>
-    <h2>셔틀버스·숙소에서<br><em>매장까지 무료 픽업</em></h2>
-    <span class="when">주말·공휴일은 픽업 불가</span>
-    <ol class="steps">
-      <li><b>STEP 1</b>셔틀 하차 또는 숙소 출발</li>
-      <li><b>STEP 2</b>예약한 매장으로 전화
-        <span class="tels"><a href="tel:010-8447-3246">스카이 010-8447-3246</a><a href="tel:010-6484-3246">국가대표 010-6484-3246</a></span></li>
-      <li><b>STEP 3</b>매장 도착 후 렌탈</li>
-      <li><b>STEP 4</b>스키장까지 픽업</li>
-    </ol>
-    <div class="places">
-      <strong>이런 숙소에서도 태우러 가요</strong>
-      <ul>
-        <li>무주덕유산리조트 콘도·호텔</li>
-        <li>제휴 펜션: 무곡, 네버랜드펜션, 모모펜션, 스케치펜션, 로베펜션, 루마인펜션</li>
-        <li>그 밖의 리조트 주변 펜션·민박도 괜찮아요</li>
+    <span class="stamp">콘도 이용객 전용 혜택</span>
+    <h2>숙소·셔틀 정류장에서 매장까지</h2>
+    <span class="zero">픽업 0<small>원</small></span>
+    <p class="lead">렌탈하고 스키장까지 무료로 데려다 드려요.</p>
+    <div class="route">
+      <div><b>🏨</b>숙소·셔틀</div><span>›</span>
+      <div class="shop"><b>🎿</b>매장 렌탈</div><span>›</span>
+      <div><b>⛷️</b>스키장</div>
+    </div>
+    <span class="when">⚠ 주말·공휴일은 픽업 불가</span>
+
+    <div class="card">
+      <h3>이렇게 이용하세요</h3>
+      <ol class="steps">
+        <li>셔틀 하차 또는 숙소 출발<small>리조트 셔틀에서 내리거나, 묵는 숙소에서 준비가 끝나면</small></li>
+        <li>예약한 매장으로 전화<small>있는 곳(숙소 이름)을 말씀해 주세요</small>
+          <span class="tels"><a href="tel:010-8447-3246">📞 스카이 010-8447-3246</a><a class="national" href="tel:010-6484-3246">📞 국가대표 010-6484-3246</a></span></li>
+        <li>매장 도착 후 렌탈<small>장비·의류·헬멧을 맞추고 갈아입어요</small></li>
+        <li>스키장까지 픽업<small>준비가 끝나면 스키장 앞까지 태워 드려요</small></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>이런 숙소에서 태우러 가요</h3>
+      <ul class="places">
+        <li><b>무주덕유산리조트</b> 콘도·호텔</li>
+        <li><b>제휴 펜션</b> 무곡, 네버랜드펜션, 모모펜션, 스케치펜션, 로베펜션, 루마인펜션</li>
+        <li><b>그 밖의 리조트 주변</b> 펜션·민박도 괜찮아요</li>
       </ul>
-      <p>전화할 때 묵고 있는 숙소 이름을 말씀해 주시면 그 앞으로 태우러 가요.</p>
+      <p>숙소 이름만 알려 주시면 그 앞으로 태우러 가요.</p>
     </div>
   </section>
 
