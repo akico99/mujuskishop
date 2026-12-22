@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="스카이 × 농협 × 국가대표 고객 전용 혜택 안내">
 <meta property="og:description" content="26/27 신상 의류 렌탈 풀세트 55,000원. 리프트권 정상가 27% 할인.">
-<meta property="og:image" content="https://muju-partner.pages.dev/img/look-sky-1.jpg">
+<meta property="og:image" content="https://muju-partner.pages.dev/img/hero-nonghyup.jpg">
 <meta property="og:url" content="https://muju-partner.pages.dev/nonghyup/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,11 +209,22 @@
   .pickup .when { display: inline-block; margin: 8px 0 18px; padding: 8px 16px; border-radius: 30px; background: #fff; color: var(--orange); font-size: 15px; font-weight: 700; }
   .pickup .three { max-width: 420px; margin: 0 auto; grid-template-columns: 1fr 1fr; }
 </style>
+
+<style>
+  /* 첫 화면 배경: 제휴처 사진 위에 남색 그라데이션 */
+  .hero.photo { position: relative; background: linear-gradient(180deg, rgba(21,35,87,.35) 0%, rgba(21,35,87,.72) 45%, rgba(21,35,87,.94) 80%, #152357 100%), var(--hero-img) center / cover no-repeat; }
+  .hero.photo h1, .hero.photo .sub, .hero.photo .for { text-shadow: 0 2px 14px rgba(0,0,0,.45); }
+  .hero.photo .for { background: rgba(21,35,87,.35); }
+  .credit { margin-top: 8px !important; font-size: 11px; opacity: .7; }
+  /* 유튜브 영상 */
+  .video { position: relative; aspect-ratio: 16 / 9; margin: 24px 0 4px; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
 </head>
 <body data-partner="nonghyup">
 <div class="page" id="top">
 
-  <header class="hero">
+  <header class="hero photo" style="--hero-img: url('../img/hero-nonghyup.jpg')">
     <span class="for">농협 고객 전용</span>
     <h1>
       <span class="yomi">농협</span>
