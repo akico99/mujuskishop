@@ -337,7 +337,7 @@
     </div>
     <ul class="gear-list">
       <li><b>스키·보드</b>2년 주기로 교체</li>
-      <li><b>헬멧·고글</b>매년 새 제품으로 교체</li>
+      <li><b>바이저헬멧</b>매년 새 제품으로 교체</li>
       <li><b>피팅</b>체형과 실력에 맞춰 세팅</li>
     </ul>
   </section>
@@ -346,11 +346,11 @@
     <h2 class="title">덕유산리조트 콘도 고객 <em>렌탈 특별가</em></h2>
     <p class="desc">주중·주말 구분 없이 이 가격 그대로<br>두 매장 모두 같은 가격이에요</p>
     <table class="rate">
-      <thead><tr><th>장비</th><th>의류</th><th>헬멧+고글</th></tr></thead>
+      <thead><tr><th>장비</th><th>의류</th><th>바이저헬멧</th></tr></thead>
       <tbody><tr><td>20,000<small>원</small></td><td>20,000<small>원</small></td><td>15,000<small>원</small></td></tr></tbody>
     </table>
     <div class="full-set">
-      <span>풀세트<small>장비 + 의류 + 헬멧·고글</small></span>
+      <span>풀세트<small>장비 + 의류 + 바이저헬멧</small></span>
       <b>55,000<small>원</small></b>
     </div>
     <ul class="note">
@@ -453,7 +453,7 @@
       <div class="count-row"><span class="name">풀세트<small>55,000원</small></span><span class="stepper" data-key="rent_full"></span></div>
       <div class="count-row"><span class="name">장비만<small>20,000원</small></span><span class="stepper" data-key="rent_equip"></span></div>
       <div class="count-row"><span class="name">의류만<small>20,000원</small></span><span class="stepper" data-key="rent_cloth"></span></div>
-      <div class="count-row"><span class="name">헬멧+고글만<small>15,000원</small></span><span class="stepper" data-key="rent_helmet_goggle"></span></div>
+      <div class="count-row"><span class="name">바이저헬멧만<small>15,000원</small></span><span class="stepper" data-key="rent_helmet_goggle"></span></div>
 
       <h3>리프트권 <small id="dayLabel">이용일을 고르면 금액이 나와요</small></h3>
       <div class="lift-row"><span class="name">3시간권<small data-price="3h"></small></span><span class="who">대인<span class="stepper" data-key="lift_3h_adult"></span></span><span class="who">소인<span class="stepper" data-key="lift_3h_child"></span></span></div>
@@ -641,7 +641,7 @@
 
   function showDone(data, payload) {
     const store = STORES[payload.store];
-    const rentalNames = { rent_full: "풀세트", rent_equip: "장비", rent_cloth: "의류", rent_helmet_goggle: "헬멧+고글" };
+    const rentalNames = { rent_full: "풀세트", rent_equip: "장비", rent_cloth: "의류", rent_helmet_goggle: "바이저헬멧" };
     const rental = Object.keys(rentalNames).filter((k) => payload[k]).map((k) => rentalNames[k] + " " + payload[k] + "명").join(", ");
     // 렌탈은 예약사이트에 저장하지 않고 매장에서 결제한다. 완료 화면에는 이 페이지에서 고른 내용으로 보여 준다.
     const rentalTotal = Object.keys(RENTAL).reduce((sum, key) => sum + payload[key] * RENTAL[key], 0);
@@ -693,4 +693,5 @@
 </script>
 </body>
 </html>
+
 

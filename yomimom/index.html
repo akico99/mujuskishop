@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>요미맘 × 스카이 × 국가대표 콜라보 이벤트 안내</title>
-<meta name="description" content="요미맘 팔로워 전용 무주스키장 렌탈 특별가. 장비·의류·헬멧·고글 풀세트 55,000원, 렌탈 고객 리프트권 정상가 27% 할인.">
+<meta name="description" content="요미맘 팔로워 전용 무주스키장 렌탈 특별가. 장비·의류·바이저헬멧 풀세트 55,000원, 렌탈 고객 리프트권 정상가 27% 할인.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="요미맘 × 스카이 × 국가대표 콜라보 이벤트 안내">
@@ -235,7 +235,7 @@
     </h1>
     <p class="sub">무주스키장 렌탈을 주중·주말 같은 특별가로 이용하세요.</p>
     <div class="hero-price">
-      <div class="label">렌탈 풀세트 (장비 + 의류 + 헬멧·고글)</div>
+      <div class="label">렌탈 풀세트 (장비 + 의류 + 바이저헬멧)</div>
       <div class="won">55,000<small>원</small></div>
       <div class="lift">렌탈 고객은 리프트권 정상가에서 <b>27% 할인</b></div>
     </div>
@@ -255,11 +255,11 @@
     <h2 class="title">요미맘 <em>렌탈 특별가</em></h2>
     <p class="desc">국가대표스키샵과 스카이스키샵 두 곳 모두 같은 가격이에요.<br>주말에도 추가금이 없어요.</p>
     <table class="rate">
-      <thead><tr><th>장비</th><th>의류</th><th>헬멧+고글</th></tr></thead>
+      <thead><tr><th>장비</th><th>의류</th><th>바이저헬멧</th></tr></thead>
       <tbody><tr><td>20,000<small>원</small></td><td>20,000<small>원</small></td><td>15,000<small>원</small></td></tr></tbody>
     </table>
     <div class="full-set">
-      <span>풀세트<small>장비 + 의류 + 헬멧·고글</small></span>
+      <span>풀세트<small>장비 + 의류 + 바이저헬멧</small></span>
       <b>55,000<small>원</small></b>
     </div>
     <ul class="note">
@@ -330,7 +330,7 @@
       <h3>두 매장 모두</h3>
       <ul>
         <li>해마다 트렌드에 맞춰 스키복·보드복을 들여와요</li>
-        <li>헬멧과 고글을 매년 교체해요</li>
+        <li>바이저헬멧을 매년 교체해요</li>
         <li>주중·주말 같은 요미맘 렌탈 특별가</li>
         <li>렌탈 고객 리프트권 정상가 27% 할인</li>
         <li>제휴 펜션 할인 쿠폰 (주중 20%, 주말 10%)</li>
@@ -429,10 +429,10 @@
       </div>
 
       <h3>렌탈 <small>요미맘 특별가</small></h3>
-      <div class="count-row"><span class="name">풀세트<small>장비 + 의류 + 헬멧·고글 · 55,000원</small></span><span class="stepper" data-key="rent_full"></span></div>
+      <div class="count-row"><span class="name">풀세트<small>장비 + 의류 + 바이저헬멧 · 55,000원</small></span><span class="stepper" data-key="rent_full"></span></div>
       <div class="count-row"><span class="name">장비만<small>스키 또는 보드 · 20,000원</small></span><span class="stepper" data-key="rent_equip"></span></div>
       <div class="count-row"><span class="name">의류만<small>스키복·보드복 · 20,000원</small></span><span class="stepper" data-key="rent_cloth"></span></div>
-      <div class="count-row"><span class="name">헬멧+고글만<small>15,000원</small></span><span class="stepper" data-key="rent_helmet_goggle"></span></div>
+      <div class="count-row"><span class="name">바이저헬멧만<small>15,000원</small></span><span class="stepper" data-key="rent_helmet_goggle"></span></div>
 
       <h3>리프트권 <small id="dayLabel">이용일을 고르면 금액이 나와요</small></h3>
       <div class="lift-row"><span class="name">3시간권<small data-price="3h"></small></span><span class="who">대인<span class="stepper" data-key="lift_3h_adult"></span></span><span class="who">소인<span class="stepper" data-key="lift_3h_child"></span></span></div>
@@ -638,7 +638,7 @@
 
   function showDone(data, payload) {
     const store = STORES[payload.store];
-    const rentalNames = { rent_full: "풀세트", rent_equip: "장비", rent_cloth: "의류", rent_helmet_goggle: "헬멧+고글" };
+    const rentalNames = { rent_full: "풀세트", rent_equip: "장비", rent_cloth: "의류", rent_helmet_goggle: "바이저헬멧" };
     const rental = Object.keys(rentalNames).filter((k) => payload[k]).map((k) => rentalNames[k] + " " + payload[k] + "명").join(", ");
     // 렌탈은 예약사이트에 저장하지 않고 매장에서 결제한다. 완료 화면에는 이 페이지에서 고른 내용으로 보여 준다.
     const rentalTotal = Object.keys(RENTAL).reduce((sum, key) => sum + payload[key] * RENTAL[key], 0);
@@ -678,6 +678,7 @@
 </script>
 </body>
 </html>
+
 
 
 
