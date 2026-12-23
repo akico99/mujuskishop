@@ -328,9 +328,6 @@
 
         <div style="height:14px"></div>
 
-        <details>
-          <summary>추가 옵션 (보호대/헬멧)</summary>
-          <div style="height:10px"></div>
 
           <div class="row">
             <div class="field">
@@ -368,7 +365,7 @@
             <div class="field">
               <div class="step">
                 <div class="left">
-                  <div class="name">헬멧 + 고글</div>
+                  <div class="name">바이저헬멧</div>
                   <div class="hint">15,000원 / 1인</div>
                 </div>
                 <div class="ctrl">
@@ -400,8 +397,6 @@
  
 
           <div style="height:10px"></div>
-          <div class="note">옵션은 전부 선택사항이며 0명도 가능합니다. 변경 즉시 총액이 반영됩니다.</div>
-        </details>
         <div style="height:16px"></div>
         <h2>4) 강습</h2>
   
@@ -1213,9 +1208,9 @@ if (isQuote) {
       addLine(S.clothTypeLabel, S.clothHigh[dayType], clothHigh);
       addLine("프리미엄의류", S.clothPremium[dayType], clothPremium);
       addLine("보호대", C.pad, pad);
-      // 초이스·놀러와는 이 한 줄이 헬멧+고글 세트, 스카이·국대는 헬멧 또는 고글 하나 (둘 다 15,000원)
-      addLine(isChoicePriced(shop) ? "헬멧 + 고글" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
-      if (!isChoicePriced(shop)) addLine("헬멧+고글", C.helmetSet, helmetSet);
+      // 초이스·놀러와는 이 한 줄이 바이저헬멧, 스카이·국대는 헬멧 또는 고글 하나 (둘 다 15,000원)
+      addLine(isChoicePriced(shop) ? "바이저헬멧" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
+      if (!isChoicePriced(shop)) addLine("바이저헬멧", C.helmetSet, helmetSet);
     const lessonTeams = readCount("q_lessonTeam");
     if (lessonTeams > 0) {
         const lessonPrice = lessonTeams * 170000;
@@ -1524,8 +1519,8 @@ $("q_breakdown").textContent = lines.join("\n").trim();
       );
       if (isChoicePriced(shop)) priceRef.push(`보호대 5,000 / 장갑 5,000`);
       else priceRef.push(`보호대 5,000`);
-      priceRef.push(isChoicePriced(shop) ? `헬멧+고글 ${PRICES.common.helmetSet.toLocaleString()}`
-        : `헬멧or고글 ${PRICES.common.helmet.toLocaleString()} / 헬멧+고글 ${PRICES.common.helmetSet.toLocaleString()}`);
+      priceRef.push(isChoicePriced(shop) ? `바이저헬멧 ${PRICES.common.helmetSet.toLocaleString()}`
+        : `헬멧or고글 ${PRICES.common.helmet.toLocaleString()} / 바이저헬멧 ${PRICES.common.helmetSet.toLocaleString()}`);
       priceRef.push("");
       priceRef.push(`<주중>`);
       priceRef.push(`[3시간권] 대인 46,000 / 소인 37,000`);
@@ -2203,12 +2198,12 @@ updateReserveOutput();
         row.style.display = "none";
         setCount("q_gloves", 0);
 
-        // 초이스·놀러와: 첫 항목이 "헬멧 + 고글" 세트(15,000원)이고 아래 세트 줄은 숨김
+        // 초이스·놀러와: 첫 항목이 "바이저헬멧"(15,000원)이고 아래 세트 줄은 숨김
         const helmetLabel = document.getElementById("helmetLabel");
         const helmetHint = document.getElementById("helmetHint");
         const helmetSetRow = document.getElementById("helmetSetRow");
         if (isChoicePriced(shop)) {
-            if (helmetLabel) helmetLabel.textContent = "헬멧 + 고글";
+            if (helmetLabel) helmetLabel.textContent = "바이저헬멧";
             if (helmetHint) helmetHint.textContent = PRICES.common.helmetSet.toLocaleString() + "원 / 1인";
             if (helmetSetRow) helmetSetRow.style.display = "none";
             setCount("q_helmetSet", 0);
