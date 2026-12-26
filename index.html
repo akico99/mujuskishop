@@ -144,6 +144,12 @@
     .sbBtn { background: #1d6fb8; color: #fff; border-color: #1d6fb8; padding: 8px 12px; }
     .combChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #6d28d9; white-space: nowrap; }
     .peopleRow.is-none .combChk { display: none; }
+    /* 여러 날 견적: 일차 제목, 2일차부터 '1일차와 같은 리프트권' 체크, 렌탈 안내 */
+    .dayHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--tint); color: var(--accent-strong); font-weight: 900; font-size: 13px; }
+    .dayHead[hidden] { display: none; }
+    .liftDay { margin-top: 12px; }
+    .sameChk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--text); }
+    .dayNote { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
     .confirmDlg { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); padding: 18px; min-width: 260px; }
     .confirmDlg::backdrop { background: rgba(15, 23, 42, 0.35); }
     .confirmDlg { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2); }
@@ -191,6 +197,17 @@
         </div>
 
         <div class="field">
+            <label for="q_days">이용 일수</label>
+            <select id="q_days">
+              <option value="1">당일</option>
+              <option value="2">1박2일</option>
+              <option value="3">2박3일</option>
+              <option value="4">3박4일</option>
+              <option value="5">4박5일</option>
+            </select>
+        </div>
+
+        <div class="field">
             <label>표시</label>
             <input type="text" id="q_dateLabel" placeholder="YYYY-MM-DD (요일 · 주중/주말)" readonly />
         </div>
@@ -204,6 +221,7 @@
 
         <div style="height:16px"></div>
         <h2>2) 리프트권</h2>
+        <div class="dayHead" id="q_liftDay1Head" hidden></div>
         <div class="step">
             <div class="left">
                 <div class="name">3시간권</div>
@@ -261,8 +279,11 @@
             </div>
         </div>      
 
+        <div id="q_liftMoreDays"></div>
+
         <div style="height:16px"></div>
         <h2>3) 장비 / 의류</h2>
+        <p class="dayNote" id="q_rentalDaysNote" hidden>여러 날 이용하면 장비·의류는 매일 같은 인원으로 보고 날짜마다 그날 가격으로 계산합니다.</p>
 
         <div class="row">
           <div class="field">
@@ -834,6 +855,80 @@ const fmt = (n) => "₩ " + Number(n || 0).toLocaleString("ko-KR");
     };
     }
 
+    // 여러 날 이용: 시작일부터 이용 일수만큼 날짜를 만든다. 시작일이 없으면 날짜 정보 없이 일수만
+    function addDaysIso(iso, plus) {
+      const [yy, mm, dd] = iso.split("-").map(Number);
+      const d = new Date(yy, mm - 1, dd + plus);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function quoteDays() {
+      const start = $("q_date").value;
+      const count = Number($("q_days").value) || 1;
+      const days = [];
+      for (let i = 0; i < count; i++) {
+        days.push({ n: i + 1, info: start ? getDayTypeFromDate(addDaysIso(start, i)) : null });
+      }
+      return days;
+    }
+    function dayText(info) { return info ? `${info.iso} (${info.dow} · ${info.label})` : "날짜 미선택"; }
+    function stayText(dayCount) { return `${dayCount - 1}박${dayCount}일`; }
+    function periodText(days) { return `${dayText(days[0].info)} ~ ${dayText(days[days.length - 1].info)} · ${stayText(days.length)}`; }
+    // 리프트권 칸 id: 1일차는 기존 칸, 2일차부터는 q_d{n}_ 칸
+    function liftId(day, hours, part) { return day === 1 ? `q_lift${hours}_${part}` : `q_d${day}_lift${hours}_${part}`; }
+    // 2일차부터 '1일차와 같은 리프트권'에 체크돼 있으면 1일차 칸을 읽는다
+    function liftSourceDay(day) {
+      const same = document.querySelector(`#q_liftMoreDays [data-day="${day}"] [data-same]`);
+      return day === 1 || !same || same.checked ? 1 : day;
+    }
+    function liftDayHtml(day) {
+      const rows = ["3", "4", "6"].map((h) => `
+          <div class="step">
+            <div class="left">
+              <div class="name">${h}시간권</div>
+              <label class="combChk"><input type="checkbox" id="${liftId(day, h, "comb")}"> 통합권</label>
+            </div>
+            <div class="ctrl">
+              대인
+              <button class="btn mini" data-step="${liftId(day, h, "adult")}" data-delta="-1">−</button>
+              <div class="count" id="${liftId(day, h, "adult")}">0</div>
+              <button class="btn mini" data-step="${liftId(day, h, "adult")}" data-delta="1">+</button>
+
+              소인
+              <button class="btn mini" data-step="${liftId(day, h, "child")}" data-delta="-1">−</button>
+              <div class="count" id="${liftId(day, h, "child")}">0</div>
+              <button class="btn mini" data-step="${liftId(day, h, "child")}" data-delta="1">+</button>
+            </div>
+          </div>`).join("");
+      return `<div class="liftDay" data-day="${day}">
+          <div class="dayHead"><span class="dayTitle"></span>
+            <label class="sameChk"><input type="checkbox" data-same checked> 1일차와 같은 리프트권</label></div>
+          <div class="dayLifts" hidden>${rows}</div>
+        </div>`;
+    }
+    // 이용일·이용 일수가 바뀌면 표시 칸, 일차 제목, 2일차부터의 리프트권 칸을 맞춘다
+    function syncQuoteDays() {
+      const days = quoteDays();
+      const first = days[0].info;
+      const last = days[days.length - 1].info;
+      const multi = days.length > 1;
+      let label = "";
+      if (first && multi) label = `${first.iso} (${first.dow}) ~ ${last.iso} (${last.dow}) · ${stayText(days.length)}`;
+      else if (first) label = dayText(first);
+      $("q_dateLabel").value = label;
+
+      const wrap = $("q_liftMoreDays");
+      wrap.querySelectorAll("[data-day]").forEach((el) => {
+        if (Number(el.dataset.day) > days.length) el.remove();
+      });
+      for (const d of days.slice(1)) {
+        if (!wrap.querySelector(`[data-day="${d.n}"]`)) wrap.insertAdjacentHTML("beforeend", liftDayHtml(d.n));
+        wrap.querySelector(`[data-day="${d.n}"] .dayTitle`).textContent = `${d.n}일차 · ${dayText(d.info)}`;
+      }
+      $("q_liftDay1Head").hidden = !multi;
+      $("q_liftDay1Head").textContent = `1일차 · ${dayText(first)}`;
+      $("q_rentalDaysNote").hidden = !multi;
+    }
+
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
     }
@@ -1054,10 +1149,30 @@ if (isQuote) {
     // -------------------------
     $("q_date").addEventListener("change", () => {
       // $("q_room_date").value = $("q_date").value;   // [객실 기능 보관]
-      const info = getDayTypeFromDate($("q_date").value);
-      $("q_dateLabel").value = info ? `${info.iso} (${info.dow} · ${info.label})` : "";
+      syncQuoteDays();
       syncDayTypePill();
       syncClothLabel();
+      updateQuote();
+    });
+
+    $("q_days").addEventListener("change", () => {
+      syncQuoteDays();
+      updateQuote();
+    });
+    // 2일차부터: '1일차와 같은 리프트권' 체크를 풀면 1일차 값을 복사해 그날 칸을 연다
+    $("q_liftMoreDays").addEventListener("change", (e) => {
+      const block = e.target.closest("[data-day]");
+      if (e.target.matches("[data-same]")) {
+        const day = Number(block.dataset.day);
+        if (!e.target.checked) {
+          for (const h of ["3", "4", "6"]) {
+            setCount(liftId(day, h, "adult"), readCount(liftId(1, h, "adult")));
+            setCount(liftId(day, h, "child"), readCount(liftId(1, h, "child")));
+            $(liftId(day, h, "comb")).checked = $(liftId(1, h, "comb")).checked;
+          }
+        }
+        block.querySelector(".dayLifts").hidden = e.target.checked;
+      }
       updateQuote();
     });
 
@@ -1093,14 +1208,15 @@ if (isQuote) {
       const lift6Child = readCount("q_lift6_child");
       const totalPeople = lift3Adult + lift3Child + lift4Adult + lift4Child + lift6Adult + lift6Child;
 
-      const dateInfo = getDayTypeFromDate($("q_date").value);
+      const days = quoteDays();
+      const dateInfo = days[0].info;
       const dayType = dateInfo ? dateInfo.dayType : "weekday"; // 날짜 없으면 임시 주중 기준
       const shop = document.querySelector('input[name="shop"]:checked')?.value || "choice";
       const S = PRICES.shops[shop];
       const equipmentUnit = PRICES.common.equipment;
       const C = PRICES.common;
 
-      // 렌탈/옵션
+      // 렌탈/옵션 (여러 날이면 매일 같은 인원)
       const equipment = readCount("q_equipment");
       const skiate = readCount("q_skiate");
       const clothHigh = readCount("q_clothHigh");
@@ -1110,59 +1226,9 @@ if (isQuote) {
       const helmet = readCount("q_helmet");
       const helmetSet = readCount("q_helmetSet");
 
-      // 리프트
-      let liftTotal = 0;
-        const items = [];
-
-        // 3시간권
-        if (lift3Adult + lift3Child > 0) {
-        const p = C.lift[dayType]["3"];
-        const amt = p.adult * lift3Adult + p.child * lift3Child;
-        liftTotal += amt;
-        items.push({
-            key: "lift3",
-            label: `리프트권(3시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift3_comb").checked ? " · 통합권" : ""})`,
-            amount: amt,
-            original: amt,
-            detail:
-            `- 대인 ${p.adult.toLocaleString()}원 × ${lift3Adult}\n` +
-            `- 소인 ${p.child.toLocaleString()}원 × ${lift3Child}`
-        });
-        }
-
-        // 4시간권
-        if (lift4Adult + lift4Child > 0) {
-        const p = C.lift[dayType]["4"];
-        const amt = p.adult * lift4Adult + p.child * lift4Child;
-        liftTotal += amt;
-        items.push({
-            key: "lift4",
-            label: `리프트권(4시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift4_comb").checked ? " · 통합권" : ""})`,
-            amount: amt,
-            original: amt,
-            detail:
-            `- 대인 ${p.adult.toLocaleString()}원 × ${lift4Adult}\n` +
-            `- 소인 ${p.child.toLocaleString()}원 × ${lift4Child}`
-        });
-        }
-
-        // 6시간권
-        if (lift6Adult + lift6Child > 0) {
-        const p = C.lift[dayType]["6"];
-        const amt = p.adult * lift6Adult + p.child * lift6Child;
-        liftTotal += amt;
-        items.push({
-            key: "lift6",
-            label: `리프트권(6시간 · ${dayType === "weekend" ? "주말" : "주중"}${$("q_lift6_comb").checked ? " · 통합권" : ""})`,
-            amount: amt,
-            original: amt,
-            detail:
-            `- 대인 ${p.adult.toLocaleString()}원 × ${lift6Adult}\n` +
-            `- 소인 ${p.child.toLocaleString()}원 × ${lift6Child}`
-        });
-        }
+      const items = [];
       const DISCOUNT_TARGETS = ["장비렌탈", "고급의류", "신상의류", "프리미엄의류","스키에이트"];
-      const addLine = (label, unit, qty) => {
+      const addLine = (day, label, unit, qty) => {
         if (qty <= 0) return;
 
         const original = unit * qty;
@@ -1174,7 +1240,6 @@ if (isQuote) {
         detailLines.push(`${unit.toLocaleString()}원 × ${qty}`);
 
         // 쿠폰 적용 대상
-// 쿠폰 적용 대상
         if (couponApplied && DISCOUNT_TARGETS.includes(label) && couponDiscountRate > 0) {
 
             const discount = Math.floor(original * couponDiscountRate / 100);
@@ -1186,10 +1251,9 @@ if (isQuote) {
             detailLines.push(`${amount.toLocaleString()} x ${qty}`);
         }
 
-
-
         items.push({
             key: label,
+            day,
             label,
             amount,
             original,
@@ -1197,15 +1261,37 @@ if (isQuote) {
         });
       };
 
-
-      addLine("장비렌탈", equipmentUnit, equipment);
-      addLine("스키에이트", C.skiate, skiate);
-      addLine(S.clothTypeLabel, S.clothHigh[dayType], clothHigh);
-      addLine("프리미엄의류", S.clothPremium[dayType], clothPremium);
-      addLine("보호대", C.pad, pad);
-      // 초이스·놀러와는 이 한 줄이 바이저헬멧, 스카이·국대는 헬멧 또는 고글 하나 (둘 다 15,000원)
-      addLine(isChoicePriced(shop) ? "바이저헬멧" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
-      if (!isChoicePriced(shop)) addLine("바이저헬멧", C.helmetSet, helmetSet);
+      // 날짜마다 리프트권과 렌탈을 그날의 주중/주말 가격으로 계산한다 (당일이면 한 번)
+      for (const d of days) {
+        const dt = d.info ? d.info.dayType : "weekday";
+        const dtLabel = dt === "weekend" ? "주말" : "주중";
+        const src = liftSourceDay(d.n);
+        for (const h of ["3", "4", "6"]) {
+          const adult = readCount(liftId(src, h, "adult"));
+          const child = readCount(liftId(src, h, "child"));
+          if (adult + child === 0) continue;
+          const p = C.lift[dt][h];
+          const amt = p.adult * adult + p.child * child;
+          items.push({
+            key: "lift" + h,
+            day: d.n,
+            label: `리프트권(${h}시간 · ${dtLabel}${$(liftId(src, h, "comb")).checked ? " · 통합권" : ""})`,
+            amount: amt,
+            original: amt,
+            detail:
+            `- 대인 ${p.adult.toLocaleString()}원 × ${adult}\n` +
+            `- 소인 ${p.child.toLocaleString()}원 × ${child}`
+          });
+        }
+        addLine(d.n, "장비렌탈", equipmentUnit, equipment);
+        addLine(d.n, "스키에이트", C.skiate, skiate);
+        addLine(d.n, S.clothTypeLabel, S.clothHigh[dt], clothHigh);
+        addLine(d.n, "프리미엄의류", S.clothPremium[dt], clothPremium);
+        addLine(d.n, "보호대", C.pad, pad);
+        // 초이스·놀러와는 이 한 줄이 바이저헬멧, 스카이·국대는 헬멧 또는 고글 하나 (둘 다 15,000원)
+        addLine(d.n, isChoicePriced(shop) ? "바이저헬멧" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
+        if (!isChoicePriced(shop)) addLine(d.n, "바이저헬멧", C.helmetSet, helmetSet);
+      }
     const lessonTeams = readCount("q_lessonTeam");
     if (lessonTeams > 0) {
         const lessonPrice = lessonTeams * 170000;
@@ -1256,7 +1342,7 @@ if (isQuote) {
 
       return {
         totalPeople,
-        dayType, dateInfo,
+        dayType, dateInfo, days,
         lift3Adult, lift3Child, lift4Adult, lift4Child, lift6Adult, lift6Child,
         equipment, skiate, clothHigh, clothPremium, pad, helmet, helmetSet,
         items, total, roomPending: false   // [객실 기능 보관] 객실을 다시 쓸 때: roomQuote.total === null
@@ -1323,8 +1409,10 @@ if (isQuote) {
       $("q_totalPeople").textContent = String(t.totalPeople);
 
       // note
-      if (t.dateInfo) {
-        $("q_totalNote").textContent = `${t.dateInfo.iso} (${t.dateInfo.dow} · ${t.dateInfo.label}) 기준으로 계산됩니다.`;
+      if (t.days.length > 1 && t.dateInfo) {
+        $("q_totalNote").textContent = `${periodText(t.days)} 날짜별로 계산됩니다.`;
+      } else if (t.dateInfo) {
+        $("q_totalNote").textContent = `${dayText(t.dateInfo)} 기준으로 계산됩니다.`;
       } else {
         $("q_totalNote").textContent = "이용일을 선택하면 주중/주말이 자동 적용됩니다. (현재는 주중 기준 임시 계산)";
       }
@@ -1345,15 +1433,14 @@ if (showQuoteHeader) {
   lines.push("요청해주신 견적은 다음과 같습니다.");
   lines.push("");
   lines.push("[견적 안내]");
-  if (t.dateInfo) lines.push(`이용일: ${t.dateInfo.iso} (${t.dateInfo.dow} · ${t.dateInfo.label})`);
+  if (t.days.length > 1 && t.dateInfo) lines.push(`이용 기간: ${periodText(t.days)}`);
+  else if (t.dateInfo) lines.push(`이용일: ${dayText(t.dateInfo)}`);
   else lines.push("이용일: 미선택(주중 기준 임시 계산)");
   lines.push("");
 }
 
-// 선택 항목 출력 (0개여도 흐름 유지)
-if (t.items.length === 0) {
-} else {
-  for (const it of t.items) {
+// 선택 항목 출력 (0개여도 흐름 유지). 여러 날이면 일차별로 묶고 일차마다 소계를 붙인다
+const pushItemLines = (it) => {
     if (it.key === "lesson") {
       const lessonName = (document.getElementById("q_lesson_name")?.value || "").trim();
       const lessonPhone = (document.getElementById("q_lesson_phone")?.value || "").trim();
@@ -1364,14 +1451,14 @@ if (t.items.length === 0) {
       lines.push("");
       if (it.detail) lines.push(it.detail);
       lines.push("");
-      continue;
+      return;
     }
 
     if (it.pending) {
       lines.push(`${it.label}: 요금 미정(확인 필요)`);
       if (it.detail) lines.push(it.detail);
       lines.push("");
-      continue;
+      return;
     }
     if (couponApplied && it.original !== it.amount) {
       lines.push(`${it.label}: ${it.amount.toLocaleString()}원 (쿠폰 ${couponDiscountRate}% 적용)`);
@@ -1382,7 +1469,19 @@ if (t.items.length === 0) {
 
     if (it.detail) lines.push(it.detail);
     lines.push("");
+};
+if (t.days.length > 1) {
+  for (const d of t.days) {
+    const dayItems = t.items.filter((it) => it.day === d.n);
+    if (!dayItems.length) continue;
+    lines.push(`■ ${d.n}일차 ${dayText(d.info)}`);
+    dayItems.forEach(pushItemLines);
+    lines.push(`${d.n}일차 소계: ${dayItems.reduce((sum, it) => sum + it.amount, 0).toLocaleString()}원`);
+    lines.push("");
   }
+  t.items.filter((it) => !it.day).forEach(pushItemLines);
+} else {
+  t.items.forEach(pushItemLines);
 }
 
 // 총액 (체크박스 제어)
@@ -1537,7 +1636,9 @@ $("q_breakdown").textContent = lines.join("\n").trim();
     $("btnResetQuote").addEventListener("click", async () => {
         if (!(await askYesNo("견적 입력 내용을 모두 지울까요?"))) return;
         $("q_date").value = "";
-        $("q_dateLabel").value = "";
+        $("q_days").value = "1";
+        $("q_liftMoreDays").innerHTML = "";
+        syncQuoteDays();
 
         // ✅ 체크박스 기본값으로 되돌리기 (여기에!)
         const defaults = {
@@ -2133,7 +2234,11 @@ updateReserveOutput();
       const leaderPhone = ($("q_lesson_phone")?.value || "").trim();
       if (leaderName && !$("r_name").value.trim()) $("r_name").value = leaderName;
       if (leaderPhone && !$("r_phone").value.trim()) $("r_phone").value = leaderPhone;
-      const memo = ($("q_memo").value || "").trim();
+      // 여러 날 이용이면 메모 첫 줄에 이용 기간을 적는다 (예약하기에는 1일차 이용일·리프트권이 들어가고, 2일차부터는 따로 등록)
+      const days = quoteDays();
+      const period = days.length > 1 && days[0].info
+        ? `이용 기간 ${days[0].info.iso} ~ ${days[days.length - 1].info.iso} (${stayText(days.length)})` : "";
+      const memo = [period, ($("q_memo").value || "").trim()].filter(Boolean).join("\n");
       if (memo) $("r_memo").value = memo;
 
       tabReserve.click();
