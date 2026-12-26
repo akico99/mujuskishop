@@ -880,6 +880,11 @@ const fmt = (n) => "₩ " + Number(n || 0).toLocaleString("ko-KR");
       const same = document.querySelector(`#q_liftMoreDays [data-day="${day}"] [data-same]`);
       return day === 1 || !same || same.checked ? 1 : day;
     }
+    // 강습 팀의 일차: 여러 날 견적에서 고른 값 (일수를 줄여 넘치면 마지막 날)
+    function lessonDay(i) {
+      const sel = document.getElementById(`q_lesson_${i}_day`);
+      return Math.min(Number(sel?.value) || 1, quoteDays().length);
+    }
     function liftDayHtml(day) {
       const rows = ["3", "4", "6"].map((h) => `
           <div class="step">
@@ -927,6 +932,7 @@ const fmt = (n) => "₩ " + Number(n || 0).toLocaleString("ko-KR");
       $("q_liftDay1Head").hidden = !multi;
       $("q_liftDay1Head").textContent = `1일차 · ${dayText(first)}`;
       $("q_rentalDaysNote").hidden = !multi;
+      renderLessonTeams();
     }
 
     function clamp(v, min, max) {
@@ -991,13 +997,19 @@ function renderLessonTeams() {
       cnt: Number(cntEl.textContent || 1),
       time: timeEl?.value || "오전",
       type: typeEl?.value || "ski",
+      day: Number(document.getElementById(`q_lesson_${i}_day`)?.value) || 1,
     };
   }
 
   wrap.innerHTML = "";
 
+  // 여러 날 견적이면 팀마다 강습 날짜(일차)를 고른다
+  const days = quoteDays();
+  const multi = days.length > 1;
   for (let i = 1; i <= teamCount; i++) {
-    const saved = lessonState[i] || { cnt: 1, time: "오전", type: "ski" };
+    const saved = lessonState[i] || { cnt: 1, time: "오전", type: "ski", day: 1 };
+    const savedDay = Math.min(saved.day || 1, days.length);
+    const dayOptions = days.map((d) => `<option value="${d.n}" ${d.n === savedDay ? "selected" : ""}>${d.n}일차${d.info ? " " + d.info.iso.slice(5) + "(" + d.info.dow + ")" : ""}</option>`).join("");
 
     const row = document.createElement("div");
     row.className = "step";
@@ -1006,10 +1018,11 @@ function renderLessonTeams() {
     row.innerHTML = `
       <div class="left">
         <div class="name">강습 ${i}팀</div>
-        <div class="hint">인원 / 시간 / 종목 선택</div>
+        <div class="hint">${multi ? "날짜 / " : ""}인원 / 시간 / 종목 선택</div>
       </div>
 
       <div class="ctrl" style="flex-wrap:wrap; gap:8px;">
+        <select id="q_lesson_${i}_day" class="btn" style="padding:8px 10px;"${multi ? "" : " hidden"}>${dayOptions}</select>
         인원
         <button class="btn mini" data-step="q_lesson_${i}_cnt" data-delta="-1">−</button>
         <div class="count" id="q_lesson_${i}_cnt">${saved.cnt}</div>
@@ -1038,7 +1051,7 @@ function renderLessonTeams() {
     document.addEventListener("change", (e) => {
         if (
             e.target.matches('input[name^="q_lesson_"][name$="_type"]') ||
-            e.target.id.startsWith("q_lesson_") && e.target.id.endsWith("_time")
+            e.target.id.startsWith("q_lesson_") && (e.target.id.endsWith("_time") || e.target.id.endsWith("_day"))
         ) {
             updateQuote();
         }
@@ -1292,26 +1305,29 @@ if (isQuote) {
         addLine(d.n, isChoicePriced(shop) ? "바이저헬멧" : "헬멧 또는 고글", isChoicePriced(shop) ? C.helmetSet : C.helmet, helmet);
         if (!isChoicePriced(shop)) addLine(d.n, "바이저헬멧", C.helmetSet, helmetSet);
       }
+    // 강습: 팀마다 고른 일차에 묶어 그날 소계에 넣는다 (당일이면 모두 1일차라 한 줄)
     const lessonTeams = readCount("q_lessonTeam");
-    if (lessonTeams > 0) {
-        const lessonPrice = lessonTeams * 170000;
+    const lessonByDay = {};
+    for (let i = 1; i <= lessonTeams; i++) {
+        const cnt = readCount(`q_lesson_${i}_cnt`);
+        const type = document.querySelector(`input[name="q_lesson_${i}_type"]:checked`)?.value || "ski";
+        const time = document.getElementById(`q_lesson_${i}_time`)?.value || "오전";
 
-        // 팀별 상세(인원/종목) 문자열 만들기
-        const teamLines = [];
-        for (let i = 1; i <= lessonTeams; i++) {
-            const cnt = readCount(`q_lesson_${i}_cnt`);
-            const type = document.querySelector(`input[name="q_lesson_${i}_type"]:checked`)?.value || "ski";
-            const time = document.getElementById(`q_lesson_${i}_time`)?.value || "오전";
+        const typeKr = (type === "ski") ? "스키" : "보드";
+        const day = lessonDay(i);
+        if (!lessonByDay[day]) lessonByDay[day] = [];
 
-            const typeKr = (type === "ski") ? "스키" : "보드";
-
-            // ✅ 네가 원하는 출력: "1:N 오전스키"
-            teamLines.push(`· 1:${cnt} ${time}${typeKr}`);
-        }
-
+        // ✅ 네가 원하는 출력: "1:N 오전스키"
+        lessonByDay[day].push(`· 1:${cnt} ${time}${typeKr}`);
+    }
+    for (const d of days) {
+        const teamLines = lessonByDay[d.n];
+        if (!teamLines) continue;
+        const lessonPrice = teamLines.length * 170000;
         items.push({
             key: "lesson",
-            label: `강습 (${lessonTeams}팀)`,
+            day: d.n,
+            label: `강습 (${teamLines.length}팀)`,
             amount: lessonPrice,
             original: lessonPrice,
             detail: teamLines.join("\n")
@@ -1440,14 +1456,16 @@ if (showQuoteHeader) {
 }
 
 // 선택 항목 출력 (0개여도 흐름 유지). 여러 날이면 일차별로 묶고 일차마다 소계를 붙인다
+// 강습 예약자명·연락처는 첫 강습 줄에만 적는다
+const firstLesson = t.items.find((it) => it.key === "lesson");
 const pushItemLines = (it) => {
     if (it.key === "lesson") {
       const lessonName = (document.getElementById("q_lesson_name")?.value || "").trim();
       const lessonPhone = (document.getElementById("q_lesson_phone")?.value || "").trim();
 
       lines.push(`${it.label}: ${it.amount.toLocaleString()}원`);
-      if (lessonName) lines.push(`- ${lessonName}`);
-      if (lessonPhone) lines.push(`- ${lessonPhone}`);
+      if (lessonName && it === firstLesson) lines.push(`- ${lessonName}`);
+      if (lessonPhone && it === firstLesson) lines.push(`- ${lessonPhone}`);
       lines.push("");
       if (it.detail) lines.push(it.detail);
       lines.push("");
@@ -1479,7 +1497,6 @@ if (t.days.length > 1) {
     lines.push(`${d.n}일차 소계: ${dayItems.reduce((sum, it) => sum + it.amount, 0).toLocaleString()}원`);
     lines.push("");
   }
-  t.items.filter((it) => !it.day).forEach(pushItemLines);
 } else {
   t.items.forEach(pushItemLines);
 }
@@ -2214,18 +2231,29 @@ updateReserveOutput();
         }
       }
 
-      // 강습 팀: 견적 탭의 팀별 인원·시간·종목을 그대로
+      // 강습 팀: 견적 탭의 팀별 인원·시간·종목을 그대로. 여러 날이면 1일차 팀만 넘기고 다른 날 팀은 메모에 적는다
+      const days = quoteDays();
       const teams = readCount("q_lessonTeam");
+      const laterLessons = [];
+      let reserveTeams = 0;
       for (const k in reserveLessonState) delete reserveLessonState[k];
       for (let i = 1; i <= teams; i++) {
-        reserveLessonState[i] = {
+        const team = {
           cnt: readCount(`q_lesson_${i}_cnt`) || 1,
           time: document.getElementById(`q_lesson_${i}_time`)?.value || "오전",
           type: document.querySelector(`input[name="q_lesson_${i}_type"]:checked`)?.value || "ski",
         };
+        const day = lessonDay(i);
+        if (day === 1) {
+          reserveTeams += 1;
+          reserveLessonState[reserveTeams] = team;
+        } else {
+          const dateText = days[day - 1].info ? "(" + days[day - 1].info.iso + ")" : "";
+          laterLessons.push(`${day}일차${dateText} 강습 1:${team.cnt} ${team.time}${team.type === "ski" ? "스키" : "보드"}`);
+        }
       }
       $("r_lessonTeamsWrap").innerHTML = "";
-      setCount("r_lessonTeam", teams);
+      setCount("r_lessonTeam", reserveTeams);
       renderReserveLessonTeams();
       syncReserveLessonToggle();
 
@@ -2234,11 +2262,10 @@ updateReserveOutput();
       const leaderPhone = ($("q_lesson_phone")?.value || "").trim();
       if (leaderName && !$("r_name").value.trim()) $("r_name").value = leaderName;
       if (leaderPhone && !$("r_phone").value.trim()) $("r_phone").value = leaderPhone;
-      // 여러 날 이용이면 메모 첫 줄에 이용 기간을 적는다 (예약하기에는 1일차 이용일·리프트권이 들어가고, 2일차부터는 따로 등록)
-      const days = quoteDays();
+      // 여러 날 이용이면 메모 첫 줄에 이용 기간, 다음 줄부터 2일차 이후 강습을 적는다 (예약하기에는 1일차 이용일·리프트권·강습이 들어가고, 2일차부터는 따로 등록)
       const period = days.length > 1 && days[0].info
         ? `이용 기간 ${days[0].info.iso} ~ ${days[days.length - 1].info.iso} (${stayText(days.length)})` : "";
-      const memo = [period, ($("q_memo").value || "").trim()].filter(Boolean).join("\n");
+      const memo = [period, ...laterLessons, ($("q_memo").value || "").trim()].filter(Boolean).join("\n");
       if (memo) $("r_memo").value = memo;
 
       tabReserve.click();
