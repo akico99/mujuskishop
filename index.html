@@ -923,7 +923,7 @@ function renderLessonTeams() {
         <select id="q_lesson_${i}_time" class="btn" style="padding:8px 10px;">
           <option value="오전" ${saved.time==="오전"?"selected":""}>오전(09:00)</option>
           <option value="오후" ${saved.time==="오후"?"selected":""}>오후(13:00)</option>
-          <option value="야간" ${saved.time==="야간"?"selected":""}>야간(19:00)</option>
+          <option value="야간" ${saved.time==="야간"?"selected":""}>야간(18:00)</option>
         </select>
 
         <label style="display:flex; align-items:center; gap:6px; margin-left:6px;">
@@ -1405,7 +1405,7 @@ if (isChecked("opt_showLessonInfo")) {
   lines.push("강습시간(고정)");
   lines.push("오전 09:00~12:00");
   lines.push("오후 13:00~16:00");
-  lines.push("야간 18:30~21:30");
+  lines.push("야간 18:00~21:00");
   lines.push("");
   lines.push("SB아카데미(강사 선택 가능)");
   lines.push("사이트: https://sbski.co.kr/");
