@@ -285,6 +285,23 @@
         <h2>3) 장비 / 의류</h2>
         <p class="dayNote" id="q_rentalDaysNote" hidden>여러 날 이용하면 장비·의류는 매일 같은 인원으로 보고 날짜마다 그날 가격으로 계산합니다.</p>
 
+        <!-- 초이스·놀러와만: 풀세트(장비+의류) -->
+        <div class="row" id="fullsetRow" style="margin-bottom:10px;">
+          <div class="field">
+            <div class="step">
+              <div class="left">
+                <div class="name">풀세트 (장비+의류)</div>
+                <div class="hint">40,000원 / 1인</div>
+              </div>
+              <div class="ctrl">
+                <button class="btn mini" data-step="q_fullset" data-delta="-1">−</button>
+                <div class="count" id="q_fullset">0</div>
+                <button class="btn mini" data-step="q_fullset" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="row">
           <div class="field">
             <div class="step">
@@ -332,7 +349,7 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field" id="clothPremiumField">
             <div class="step">
               <div class="left">
                 <div class="name">프리미엄의류</div>
@@ -774,10 +791,11 @@ function formatWon(n) {
             }
         },
         shops: {
-            choice: { // 초이스
-            clothTypeLabel: "고급의류",
+            choice: { // 초이스 (놀러와도 같은 가격). 의류는 신상·프리미엄 구분 없이 한 줄, 풀세트(장비+의류) 따로
+            clothTypeLabel: "의류(신상,프리미엄)",
             clothHigh: { weekday: 20000, weekend: 20000 },
-            clothPremium: { weekday: 25000, weekend: 25000 },
+            clothPremium: { weekday: 25000, weekend: 25000 },   // 초이스·놀러와 화면에서는 숨김
+            fullset: 40000,
             },
             sky: { // 스카이
             clothTypeLabel: "신상의류",
@@ -1234,13 +1252,14 @@ if (isQuote) {
       const skiate = readCount("q_skiate");
       const clothHigh = readCount("q_clothHigh");
       const clothPremium = readCount("q_clothPremium");
+      const fullset = readCount("q_fullset");
       const gloves = readCount("q_gloves");
       const pad = readCount("q_pad");
       const helmet = readCount("q_helmet");
       const helmetSet = readCount("q_helmetSet");
 
       const items = [];
-      const DISCOUNT_TARGETS = ["장비렌탈", "고급의류", "신상의류", "프리미엄의류","스키에이트"];
+      const DISCOUNT_TARGETS = ["풀세트 (장비+의류)", "장비렌탈", "고급의류", "신상의류", "의류(신상,프리미엄)", "프리미엄의류","스키에이트"];
       const addLine = (day, label, unit, qty) => {
         if (qty <= 0) return;
 
@@ -1296,6 +1315,7 @@ if (isQuote) {
             `- 소인 ${p.child.toLocaleString()}원 × ${child}`
           });
         }
+        if (isChoicePriced(shop)) addLine(d.n, "풀세트 (장비+의류)", S.fullset, fullset);
         addLine(d.n, "장비렌탈", equipmentUnit, equipment);
         addLine(d.n, "스키에이트", C.skiate, skiate);
         addLine(d.n, S.clothTypeLabel, S.clothHigh[dt], clothHigh);
@@ -1627,11 +1647,16 @@ $("q_breakdown").textContent = lines.join("\n").trim();
 
       const priceRef = [];
       const equipmentUnit = PRICES.common.equipment;
-      priceRef.push( `장비 ${equipmentUnit.toLocaleString()} / 스키에이트 ${PRICES.common.skiate.toLocaleString()}` );
-      priceRef.push(
-      `${S.clothTypeLabel} (${dayLabel}) ${S.clothHigh[dayType].toLocaleString()} / ` +
-      `프리미엄의류 (${dayLabel}) ${S.clothPremium[dayType].toLocaleString()}`
-      );
+      if (isChoicePriced(shop)) {
+        priceRef.push(`풀세트(장비+의류) ${S.fullset.toLocaleString()} / 장비 ${equipmentUnit.toLocaleString()} / 스키에이트 ${PRICES.common.skiate.toLocaleString()}`);
+        priceRef.push(`${S.clothTypeLabel} ${S.clothHigh[dayType].toLocaleString()}`);
+      } else {
+        priceRef.push( `장비 ${equipmentUnit.toLocaleString()} / 스키에이트 ${PRICES.common.skiate.toLocaleString()}` );
+        priceRef.push(
+        `${S.clothTypeLabel} (${dayLabel}) ${S.clothHigh[dayType].toLocaleString()} / ` +
+        `프리미엄의류 (${dayLabel}) ${S.clothPremium[dayType].toLocaleString()}`
+        );
+      }
       if (isChoicePriced(shop)) priceRef.push(`보호대 5,000 / 장갑 5,000`);
       else priceRef.push(`보호대 5,000`);
       priceRef.push(isChoicePriced(shop) ? `바이저헬멧 ${PRICES.common.helmetSet.toLocaleString()}`
@@ -1680,7 +1705,7 @@ $("q_breakdown").textContent = lines.join("\n").trim();
 
         // 장비 / 의류 / 옵션
         [
-            "q_equipment","q_skiate",
+            "q_fullset","q_equipment","q_skiate",
             "q_clothHigh","q_clothPremium",
             "q_pad","q_helmet","q_helmetSet", "q_gloves"   // [객실 기능 보관] , "q_room_silver","q_room_gold","q_room_royal"
         ].forEach(id => setCount(id, 0));
@@ -2149,8 +2174,8 @@ updateReserveOutput();
         liftAdult: oneLift ? Math.min(10, oneLift.a) : 0,
         liftChild: oneLift ? Math.min(10, oneLift.c) : 0,
         // 렌탈 인원은 견적내기 탭에 입력한 값 (예약하기 탭에는 렌탈 칸이 없다)
-        wear: Math.min(10, readCount("q_clothHigh") + readCount("q_clothPremium")),
-        gear: Math.min(10, readCount("q_equipment") + readCount("q_skiate")),
+        wear: Math.min(10, readCount("q_fullset") + readCount("q_clothHigh") + readCount("q_clothPremium")),
+        gear: Math.min(10, readCount("q_fullset") + readCount("q_equipment") + readCount("q_skiate")),
         memo: [peopleLine, request ? "요청: " + request : ""].filter(Boolean).join("\n"),
       };
       window.open("https://sbski.co.kr/#sbprefill=" + encodeURIComponent(JSON.stringify(data)), "_blank", "noopener");
@@ -2215,11 +2240,11 @@ updateReserveOutput();
         setCount("r_p" + n + "_child", c);
       }
       // 리프트권 없이 렌탈·옵션만 고른 경우: 그 인원을 "리프트권 미필요" 대인으로 넘긴다.
-      // 인원은 장비(+스키에이트), 의류(고급+프리미엄), 보호대, 헬멧(+세트), 장갑 중 가장 많은 쪽
+      // 인원은 장비(+스키에이트·풀세트), 의류(고급+프리미엄·풀세트), 보호대, 헬멧(+세트), 장갑 중 가장 많은 쪽
       if (!$("r_peopleRows").children.length) {
         const rentalPeople = Math.max(
-          readCount("q_equipment") + readCount("q_skiate"),
-          readCount("q_clothHigh") + readCount("q_clothPremium"),
+          readCount("q_fullset") + readCount("q_equipment") + readCount("q_skiate"),
+          readCount("q_fullset") + readCount("q_clothHigh") + readCount("q_clothPremium"),
           readCount("q_pad"),
           readCount("q_helmet") + readCount("q_helmetSet"),
           readCount("q_gloves"));
@@ -2329,15 +2354,28 @@ updateReserveOutput();
         const helmetLabel = document.getElementById("helmetLabel");
         const helmetHint = document.getElementById("helmetHint");
         const helmetSetRow = document.getElementById("helmetSetRow");
+        // 초이스·놀러와: 풀세트(장비+의류) 줄을 보이고 의류는 한 줄만 쓴다.
+        // 매장을 바꿀 때 인원이 사라지지 않게 프리미엄의류 인원은 의류로, 풀세트 인원은 장비·의류로 옮긴다
+        const fullsetRow = document.getElementById("fullsetRow");
+        const premiumField = document.getElementById("clothPremiumField");
         if (isChoicePriced(shop)) {
             if (helmetLabel) helmetLabel.textContent = "바이저헬멧";
             if (helmetHint) helmetHint.textContent = PRICES.common.helmetSet.toLocaleString() + "원 / 1인";
             if (helmetSetRow) helmetSetRow.style.display = "none";
             setCount("q_helmetSet", 0);
+            fullsetRow.style.display = "";
+            premiumField.style.display = "none";
+            setCount("q_clothHigh", readCount("q_clothHigh") + readCount("q_clothPremium"));
+            setCount("q_clothPremium", 0);
         } else {
             if (helmetLabel) helmetLabel.textContent = "헬멧 또는 고글";
             if (helmetHint) helmetHint.textContent = PRICES.common.helmet.toLocaleString() + "원 / 1인";
             if (helmetSetRow) helmetSetRow.style.display = "";
+            fullsetRow.style.display = "none";
+            premiumField.style.display = "";
+            setCount("q_equipment", readCount("q_equipment") + readCount("q_fullset"));
+            setCount("q_clothHigh", readCount("q_clothHigh") + readCount("q_fullset"));
+            setCount("q_fullset", 0);
         }
     }
 
@@ -2418,7 +2456,7 @@ updateReserveOutput();
         l3a: "q_lift3_adult", l3c: "q_lift3_child",
         l4a: "q_lift4_adult", l4c: "q_lift4_child",
         l6a: "q_lift6_adult", l6c: "q_lift6_child",
-        eq: "q_equipment", sk: "q_skiate",
+        fs: "q_fullset", eq: "q_equipment", sk: "q_skiate",
         ch: "q_clothHigh", cp: "q_clothPremium",
         pad: "q_pad", hm: "q_helmet", hs: "q_helmetSet", gl: "q_gloves",
         lesson: "q_lessonTeam"
